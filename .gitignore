@@ -1,0 +1,22 @@
+# --- Secrets : ne JAMAIS commiter ---
+.env
+secrets.sql
+*.pwd
+
+# --- Data Pump : dumps et logs d'export/import (volumineux, régénérables) ---
+dumps/*
+!dumps/.gitkeep
+*.dmp
+
+# --- Sorties temporaires (garder seulement les logs de preuve dans logs/) ---
+logs/tmp/
+*.tmp
+*.bak
+
+# --- Système / éditeurs ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
