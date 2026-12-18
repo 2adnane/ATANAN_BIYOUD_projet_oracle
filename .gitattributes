@@ -1,0 +1,6 @@
+# Fins de ligne LF partout : les scripts tournent dans le conteneur Linux
+* text=auto eol=lf
+*.sql text eol=lf
+*.sh  text eol=lf
+*.yml text eol=lf
+*.md  text eol=lf
