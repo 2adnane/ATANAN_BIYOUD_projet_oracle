@@ -12,9 +12,12 @@ services:
       - "1522:1521"            # 1522 côté PC (1521 pris par un Oracle local), 1521 dans le conteneur
     environment:
       ORACLE_PWD: ${ORACLE_PWD}   # mot de passe SYS/SYSTEM/PDBADMIN, lu depuis .env (non commité)
+      NLS_LANG: AMERICAN_AMERICA.AL32UTF8   # accents corrects dans SQL*Plus, messages ORA- en anglais
     volumes:
       - oradata:/opt/oracle/oradata      # données persistantes entre redémarrages
       - ./dumps:/opt/oracle/dumps        # fichiers Data Pump visibles depuis le PC (partie 2.3)
+      - ./scripts:/projet/scripts        # scripts du dépôt, exécutables dans le conteneur
+      - ./logs:/projet/logs              # sorties SPOOL (preuves) écrites directement dans le dépôt
     shm_size: 1g
     mem_limit: 4g              # même limite chez A et B, à reporter dans le rapport
     restart: unless-stopped

@@ -1,0 +1,151 @@
+===== 1. Version et architecture (2.1) =====
+
+BANNER_FULL
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Version 23.26.4.0.0
+
+
+ELEMENT                                  VALEUR
+---------------------------------------- --------------------------------------------------------------------------------
+Conteneur courant                        FREEPDB1
+CDB ?                                    YES
+Nom de la base                           FREE
+Hôte                                     db749b3823b4
+Plateforme                               Linux x86 64-bit
+Mode archivelog (RMAN PITR)              ARCHIVELOG
+Flashback database                       NO
+Session SYSDBA ?                         TRUE
+
+NAME                           OPEN_MODE
+------------------------------ ----------
+FREEPDB1                       READ WRITE
+===== 2. Mémoire (2.1) =====
+
+ELEMENT                                  VALEUR
+---------------------------------------- --------------------------------------------------------------------------------
+Redo Buffers                             4 Mo
+Buffer Cache Size                        1104 Mo
+Shared Pool Size                         384 Mo
+Maximum SGA Size                         1529 Mo
+
+ELEMENT                                  VALEUR
+---------------------------------------- --------------------------------------------------------------------------------
+sga_max_size                             1610612736
+sga_target                               0
+memory_target                            0
+db_block_size                            8192
+db_create_file_dest
+undo_retention                           900
+audit_trail                              NONE
+optimizer_mode                           ALL_ROWS
+pga_aggregate_target                     536870912
+statistics_level                         TYPICAL
+===== 3. Options disponibles (licence de l'édition Free) =====
+
+ELEMENT                                  VALEUR
+---------------------------------------- --------------------------------------------------------------------------------
+Fine-grained access control              TRUE
+Flashback Database                       TRUE
+Flashback Table                          TRUE
+Materialized view rewrite                TRUE
+Partitioning                             TRUE
+Real Application Security                TRUE
+Unified Auditing                         TRUE
+===== 4. Droits nécessaires au projet =====
+
+ELEMENT                                  VALEUR
+---------------------------------------- --------------------------------------------------------------------------------
+Rôle AUDIT_ADMIN existe                  OUI
+Fonction ORA12C_VERIFY_FUNCTION (4.1)    OUI
+Package DBMS_XPLAN (3.2)                 OUI
+Package DBMS_RLS (VPD, 4.5)              OUI
+Répertoire DATA_PUMP_DIR (2.3)           /opt/oracle/admin/FREE/dpdump/5E1706E2311507E3E0630B00580ADA81
+===== 5. Test réel : création d'un tablespace (puis suppression) =====
+-> création/suppression de tablespace : OK (/opt/oracle/oradata/FREE/FREEPDB1/ts_test_droits01.dbf)
+===== 6. Test réel : DISPLAY_CURSOR avec ALLSTATS LAST (3.2) =====
+
+  COUNT(*)
+----------
+     72841
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  0264n8g75a0bh, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ COUNT(*) FROM dba_objects
+
+Plan hash value: 1739125356
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                               | Name              | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                        |                   |      1 |        |      1 |00:00:00.32 |   20008 |       |       |          |
+|   1 |  SORT AGGREGATE                         |                   |      1 |      1 |      1 |00:00:00.32 |   20008 |       |       |          |
+|   2 |   VIEW                                  | DBA_OBJECTS       |      1 |     18 |  72841 |00:00:00.44 |   20008 |       |       |          |
+|   3 |    UNION-ALL                            |                   |      1 |     18 |  72841 |00:00:00.42 |   20008 |       |       |          |
+|*  4 |     FILTER                              |                   |      1 |        |  72841 |00:00:00.38 |   20008 |       |       |          |
+|*  5 |      HASH JOIN                          |                   |      1 |    260 |  72841 |00:00:00.18 |    1290 |  2546K|  2546K| 1696K (0)|
+|   6 |       INDEX FULL SCAN                   | I_USER2           |      1 |    110 |    156 |00:00:00.01 |       1 |       |       |          |
+|*  7 |       HASH JOIN                         |                   |      1 |    260 |  72841 |00:00:00.13 |    1289 |  1651K|  1651K| 1700K (0)|
+|   8 |        INDEX FULL SCAN                  | I_USER2           |      1 |    110 |    156 |00:00:00.01 |       1 |       |       |          |
+|*  9 |        TABLE ACCESS FULL                | OBJ$              |      1 |    260 |  72841 |00:00:00.06 |    1288 |       |       |          |
+|* 10 |      TABLE ACCESS BY INDEX ROWID BATCHED| USER_EDITIONING$  |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 11 |       INDEX RANGE SCAN                  | I_USER_EDITIONING |      0 |      2 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 12 |      TABLE ACCESS BY INDEX ROWID BATCHED| USER_EDITIONING$  |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 13 |       INDEX RANGE SCAN                  | I_USER_EDITIONING |      0 |      2 |      0 |00:00:00.01 |       0 |       |       |          |
+|  14 |      NESTED LOOPS SEMI                  |                   |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 15 |       INDEX SKIP SCAN                   | I_USER2           |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 16 |       INDEX RANGE SCAN                  | I_OBJ4            |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|  17 |      NESTED LOOPS                       |                   |   3421 |      1 |      0 |00:00:00.08 |   15531 |       |       |          |
+|  18 |       NESTED LOOPS                      |                   |   3421 |      1 |      0 |00:00:00.07 |   15531 |       |       |          |
+|  19 |        TABLE ACCESS BY INDEX ROWID      | IND$              |   3421 |      1 |   3421 |00:00:00.03 |    6905 |       |       |          |
+|* 20 |         INDEX UNIQUE SCAN               | I_IND1            |   3421 |      1 |   3421 |00:00:00.02 |    3480 |       |       |          |
+|* 21 |        TABLE ACCESS CLUSTER             | TAB$              |   3421 |      1 |      0 |00:00:00.04 |    8626 |       |       |          |
+|* 22 |       INDEX RANGE SCAN                  | I_OBJ1            |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 23 |      TABLE ACCESS CLUSTER               | TAB$              |   2612 |      1 |   2612 |00:00:00.03 |    3179 |       |       |          |
+|* 24 |       INDEX UNIQUE SCAN                 | I_OBJ#            |   2612 |      1 |   2612 |00:00:00.01 |     157 |       |       |          |
+|* 25 |      TABLE ACCESS BY INDEX ROWID        | SEQ$              |    298 |      1 |    298 |00:00:00.01 |       8 |       |       |          |
+|* 26 |       INDEX UNIQUE SCAN                 | I_SEQ1            |    298 |      1 |    298 |00:00:00.01 |       4 |       |       |          |
+|  27 |     NESTED LOOPS                        |                   |      1 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|  28 |      INDEX FULL SCAN                    | I_LINK1           |      1 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|  29 |      TABLE ACCESS CLUSTER               | USER$             |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+|* 30 |       INDEX UNIQUE SCAN                 | I_USER#           |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   4 - filter(((BITAND("O"."FLAGS",1048576)=1048576 OR BITAND("U"."SPARE1",16)=0 OR ("O"."TYPE#"<>88 AND  IS NULL) OR ( IS NOT NULL AND
+              ((SYS_CONTEXT('userenv','current_edition_name')='ORA$BASE' AND "U"."TYPE#"<>2) OR ("U"."TYPE#"=2 AND
+              "U"."SPARE2"=TO_NUMBER(SYS_CONTEXT('userenv','current_edition_id'))) OR  IS NOT NULL))) AND (("O"."TYPE#"<>1 AND "O"."TYPE#"<>2 AND
+              "O"."TYPE#"<>6) OR ("O"."TYPE#"=1 AND  IS NULL) OR ("O"."TYPE#"=2 AND =1) OR ("O"."TYPE#"=6 AND =1))))
+   5 - access("O"."SPARE3"="U"."USER#")
+   7 - access("O"."OWNER#"="U"."USER#")
+   9 - filter((BITAND("O"."FLAGS",128)=0 AND "O"."TYPE#"<>10 AND "O"."NAME"<>'_NEXT_OBJECT' AND "O"."NAME"<>'_default_auditing_options_'
+              AND "O"."LINKNAME" IS NULL))
+  10 - filter("TYPE#"=:B1)
+  11 - access("UE"."USER#"=:B1)
+  12 - filter("UE"."TYPE#"=:B1)
+  13 - access("UE"."USER#"=:B1)
+  15 - access("U2"."TYPE#"=2 AND "U2"."SPARE2"=TO_NUMBER(SYS_CONTEXT('userenv','current_edition_id')))
+       filter(("U2"."TYPE#"=2 AND "U2"."SPARE2"=TO_NUMBER(SYS_CONTEXT('userenv','current_edition_id'))))
+  16 - access("O2"."DATAOBJ#"=:B1 AND "O2"."TYPE#"=88 AND "O2"."OWNER#"="U2"."USER#")
+  20 - access("I"."OBJ#"=:B1)
+  21 - filter(("I"."BO#"="T"."OBJ#" AND BITAND("T"."PROPERTY",36893488147419103232)=36893488147419103232))
+  22 - access("IO"."OBJ#"="I"."BO#" AND "IO"."TYPE#"=2)
+       filter("IO"."TYPE#"=2)
+  23 - filter(BITAND("T"."PROPERTY",36893488147419103232)=0)
+  24 - access("T"."OBJ#"=:B1)
+  25 - filter((BITAND("S"."FLAGS",1024)=0 OR "S"."FLAGS" IS NULL))
+  26 - access("S"."OBJ#"=:B1)
+  30 - access("L"."OWNER#"="U"."USER#")
+
+===== 7. Comptes ouverts de la PDB (inventaire initial, 4.1) =====
+
+USERNAME                       ACCOUNT_STATUS       PROFILE
+------------------------------ -------------------- --------------------
+PDBADMIN                       OPEN                 DEFAULT
+SYS                            OPEN                 DEFAULT
+SYSRAC                         OPEN                 DEFAULT
+SYSTEM                         OPEN                 DEFAULT
