@@ -47,13 +47,27 @@ BEGIN
 END;
 /
 
--- 4. Privilèges minimaux : aucun privilège ANY, aucun rôle DBA
-GRANT CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE PROCEDURE TO SHOP;
+-- 4. Privilèges système : AUCUN (moindre privilège)
+--    SHOP n'a ni mot de passe ni CREATE SESSION : personne ne se connecte en SHOP.
+--    Tous les objets du schéma (tables, vues, procédures) sont créés par SYS
+--    avec le préfixe shop. ; SHOP n'a donc besoin d'aucun privilège CREATE.
+--    Seul le quota sur TS_SHOP est nécessaire (il permet aux segments de SHOP
+--    d'occuper de l'espace). Révision B, voir JOURNAL D-23.
+--    Relançable : retire les privilèges éventuellement accordés par une version
+--    précédente de ce script.
+BEGIN
+  FOR r IN (SELECT privilege FROM dba_sys_privs WHERE grantee = 'SHOP') LOOP
+    EXECUTE IMMEDIATE 'REVOKE ' || r.privilege || ' FROM SHOP';
+    DBMS_OUTPUT.PUT_LINE('Privilège retiré à SHOP : ' || r.privilege);
+  END LOOP;
+END;
+/
 
 -- 5. Vérifications (preuves pour le rapport)
 SELECT tablespace_name, status, contents FROM dba_tablespaces WHERE tablespace_name = 'TS_SHOP';
 SELECT file_name, ROUND(bytes/1024/1024) AS mo, autoextensible FROM dba_data_files WHERE tablespace_name = 'TS_SHOP';
 SELECT username, authentication_type, default_tablespace FROM dba_users WHERE username = 'SHOP';
 SELECT tablespace_name, ROUND(max_bytes/1024/1024) AS quota_mo FROM dba_ts_quotas WHERE username = 'SHOP';
+-- Attendu : aucune ligne (no rows selected)
 SELECT privilege FROM dba_sys_privs WHERE grantee = 'SHOP' ORDER BY 1;
 SPOOL OFF

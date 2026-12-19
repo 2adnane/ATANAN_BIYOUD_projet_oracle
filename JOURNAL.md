@@ -31,7 +31,14 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 | D-15 | Propriétaire SHOP | Créé en **`NO AUTHENTICATION`** dans `00_env_admin.sql` : aucune connexion possible ; les scripts passent par `/ as sysdba` + `ALTER SESSION SET CURRENT_SCHEMA = SHOP`. Plus besoin de le verrouiller « en dernier » | [ ] |
 | D-16 | Exécution des scripts | Dans le conteneur : `echo exit \| sqlplus -s / as sysdba @script.sql` ; pas d'`EXIT` dans les scripts (enchaînement par `99_master.sql`) ; sorties SPOOL dans `../logs/` | [x] |
 | D-17 | Règles d'écriture SQL*Plus | Jamais de commentaire après le `;` sur la même ligne ; `SET SERVEROUTPUT OFF` avant tout `DISPLAY_CURSOR(NULL, NULL, …)` ; attendre `READY` avant de lancer un script | [x] |
-| D-18 | Méthode de mesure (partie 3) | Banc commun `07_mesures_outils.sql` : `MESURER` (1 chauffe + 5 runs, médiane), `PREPARER_PLAN` + `07p_plan.sql` (ALLSTATS LAST via GATHER_PLAN_STATISTICS), `VERIFIER_EQUIVALENCE`. Un commentaire de requête par version (`/* R1_BASE */`) | [x] |
+| D-18 | Méthode de mesure (partie 3) | Banc commun `07_mesures_outils.sql` : `MESURER` (1 chauffe + 5 runs, médiane), `PREPARER_PLAN` + `07p_plan.sql` (ALLSTATS LAST +PEEKED_BINDS via GATHER_PLAN_STATISTICS), `VERIFIER_EQUIVALENCE`. Un commentaire de requête par version (`/* R1_BASE */`) | [x] |
+| D-19 | Outil de mesure **v2** (bind peeking) | La v1 (DBMS_SQL : PARSE avant BIND) optimisait sans voir les valeurs des binds → sélectivités par défaut (E-Rows = 400 pour R2, soit 200 000 × 0,25 % × 4/5). La v2 utilise `OPEN … FOR … USING` (valeurs vues à l'analyse, comme une application) et ajoute `/* p: … */` : **un curseur par jeu de paramètres**. **Toutes les mesures de la partie 3 se font avec la v2** (log v1 conservé : `logs/06b_R2_outil_v1_sans_bind_peeking.log`) | [x] |
+| D-20 | Mémoire de travail pour les mesures longues | En mode AUTO, une jointure de ~42 Mo déborde sur TEMP selon la mémoire accordée → temps bimodaux. Pour comparer des versions sur une longue période : mesure complémentaire à **mémoire fixée** (`workarea_size_policy = MANUAL`, `hash_area_size = sort_area_size = 128 Mo`), identique pour toutes les versions ; vérifier l'absence de lectures physiques | [x] |
+| D-21 | Lot de mesure des écritures | `SHOP.MESURER_LOT` (créée par `06b`) : 10 000 commandes insérées en une instruction, dates croissantes (janvier 2026), ROLLBACK après chaque lot, 1 chauffe + 5 runs, temps + redo. **Même lot pour le coût de l'index (B) et le coût de l'audit (A)** — la politique d'audit temporaire de A doit donc porter sur les INSERT dans COMMANDES. **Attention :** les insertions annulées relèvent la high water mark de COMMANDES (821 → 878 blocs, +2 % de lectures en parcours complet) : faire ces mesures en dernier et **recharger la base (`99_master`) avant la non-régression finale** | [ ] |
+| D-22 | Index `IX_COMMANDES_DATE_STATUT` | **Non conservé pour R2 seule** (compromis : −28 % de lectures sur 1 mois, rien sur 12 mois, +7 Mo, insertion +57 %). Décision finale au gel des index **avec les mesures de R3** (mêmes prédicats sur COMMANDES). `06b` se termine index supprimé : la référence de R3 se mesure sans lui | [ ] |
+| D-23 | Privilèges système de SHOP | **Aucun.** SHOP n'a ni mot de passe ni CREATE SESSION ; tous ses objets sont créés par SYS avec le préfixe `shop.`. Les `CREATE TABLE/VIEW/SEQUENCE/PROCEDURE` sont retirés de `00_env_admin` (le script les révoque s'ils existent). Seul le quota sur TS_SHOP reste | [ ] |
+| D-24 | Sommes de contrôle de `02_chargement` | Séparateur décimal fixé (`NLS_NUMERIC_CHARACTERS = '.,'`), prix convertis avec `TO_CHAR(..., 'FM99999990.00')`, affichage en entier complet. Les données générées ne changent pas, mais **les valeurs des sommes de contrôle changent** : nouvelle référence à relever sur la machine de référence | [ ] |
+| D-25 | Quantité décimale | `NUMBER(6,0)` arrondit 2,5 en 3 sans erreur, et 0,4 en 0 puis ORA-02290 (test ajouté dans `01b`). À trancher : (a) garder `NUMBER(6,0)` et documenter la limite (contrôle côté application), ou (b) `NUMBER(8,2)` + `CHECK (quantite = TRUNC(quantite))` pour refuser la saisie | [ ] |
 
 ---
 
@@ -134,7 +141,7 @@ Commentaire de repérage des requêtes mesurées : `/* R1_BASE */`, `/* R1_V1 */
 | Index | Requête | Propriétaire | Retenu ? |
 |---|---|---|---|
 | IX_COMMANDES_CLIENT_DATE (id_client, date_commande [, id_commande]) | R1 | A | |
-| IX_COMMANDES_DATE_STATUT (date_commande, statut, id_commande) | R2 (effet sur R3 mesuré par A) | B | |
+| IX_COMMANDES_DATE_STATUT (date_commande, statut, id_commande) | R2 (effet sur R3 mesuré par A) | B | Non pour R2 seule (D-22) ; à trancher avec R3 |
 | *(à définir)* | R3 | A | |
 
 **Liste des index gelée le :** __________ (avant la non-régression finale)
@@ -157,10 +164,11 @@ Commentaire de repérage des requêtes mesurées : `/* R1_BASE */`, `/* R1_V1 */
 | Gros client de test (R1) | id_client = [__] (rempli par A en A4) |
 | Client typique de test (R1) | id_client = [__] |
 | R1 période | 12 mois : [____-__-__] → [____-__-__] |
-| R2 courte / longue | 1 mois : [__] / 12 mois : [__] |
+| R2 courte / longue | 1 mois : juin 2025 `[2025-06-01, 2025-07-01)` / 12 mois : 2025 `[2025-01-01, 2026-01-01)` |
 | R3 période | 3 mois : [__] |
-| Lot d'insertion (coût index et audit) | 10 000 lignes de commande, graine [__] |
-| Durée de chargement complet | [__] min (pour le README) |
+| Lot d'insertion (coût index et audit) | 10 000 **commandes**, dates croissantes en janvier 2026, `SHOP.MESURER_LOT` (D-21) |
+| Durée de chargement complet | ≈ 2 min 40 s sur la machine de référence (B) |
+| Gros client de test (proposé par A) | id 201 (945 commandes) ; client typique : 18129 (5 commandes) |
 
 ---
 
@@ -197,7 +205,10 @@ Une ligne par modification : index, réécriture, collecte de statistiques, chan
 
 | Date | Auteur | Changement | Raison | Requêtes impactées | Statistiques recollectées ? |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-19 | A | Chargement complet + `GATHER_SCHEMA_STATS` (20:11) | État de référence | toutes | oui (référence) |
+| 2026-12-19 | B | Outil de mesure v1 → v2 (D-19) | Pas de bind peeking en v1 : plans de référence non représentatifs | R1, R2, R3 (méthode) | non |
+| 2026-12-19 | B | R2 V1 : réécriture (agrégation par mois et produit avant les jointures) | 332 000 lignes traversaient les jointures PRODUITS/CATEGORIES | R2 | non |
+| 2026-12-19 | B | Création de `IX_COMMANDES_DATE_STATUT` (essai V2), puis suppression | Essai d'index composite ; non conservé pour R2 seule (D-22) | R2 (et R3 à vérifier) | non (statistiques de l'index à sa création) |
 
 ---
 
@@ -223,6 +234,8 @@ Une ligne par modification : index, réécriture, collecte de statistiques, chan
 | 2026-12-18 | B | Claude | Environnement Docker (`docker-compose.yml`), `.gitignore`, `.gitattributes`, `00_reset.sql`, `00_verif_droits.sql` | Scripts générés, exécutés et corrigés par B (port 1522, chemin de datafile, SERVEROUTPUT) |
 | 2026-12-19 | B | Claude | Banc de mesure `07_mesures_outils.sql`, `07p_plan.sql`, `07t_test_outil.sql` | Conception discutée, scripts testés par B ; correction du relevé de plan après diagnostic |
 | 2026-12-19 | B | Claude | `05a_comptes_pii_injection.sql` §1 (profil, verrouillage, inventaire), `05t_test_comptes.sql`, README | Scripts testés par B (ORA-28000 et ORA-28003 obtenus) |
+| 2026-12-19 | B | Claude | `03_acces.sql`, `05a` §2-3 (données personnelles, injection), revue des scripts de A | Scripts testés par B ; bug du COMMIT implicite (DDL) détecté et corrigé |
+| 2026-12-19 | B | Claude | Partie 3, R2 : `06b_optim_R2_index.sql`, outil v2, diagnostic des plans, mémoire fixée, coût de l'index | Diagnostic discuté et vérifié sur les plans et les mesures ; décisions prises par B |
 
 ---
 

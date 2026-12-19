@@ -11,6 +11,7 @@
 --   - table MESURES            : une ligne par exécution
 --   - vue   V_MESURES_MEDIANE  : médianes (hors chauffe) -> tableau du rapport
 --   - procédure MESURER        : exécute et mesure une requête avec ses binds
+--                                (v2 : OPEN FOR USING, l'optimiseur voit les valeurs)
 --   - procédure VERIFIER_EQUIVALENCE : deux MINUS croisés (doivent valoir 0)
 --   - procédure PREPARER_PLAN  : exécute la requête avec GATHER_PLAN_STATISTICS et
 --                                note son sql_id dans la table PLAN_COURANT
@@ -79,7 +80,87 @@ SELECT requete, version, parametres,
  WHERE chauffe = 'N'
  GROUP BY requete, version, parametres;
 
-PROMPT === Procédure MESURER ===
+PROMPT === Fonctions TEXTE_PARAMS et OUVRIR_CURSEUR (version 2) ===
+-- POURQUOI (constaté sur R2, voir JOURNAL.md) : la version 1 utilisait
+-- DBMS_SQL.PARSE puis BIND_VARIABLE. Or PARSE optimise la requête AVANT que les
+-- valeurs soient liées : l'optimiseur ne "regarde" pas les binds (pas de bind
+-- peeking) et utilise des sélectivités par défaut (0,25 % pour une plage de dates).
+-- Une application réelle fournit les valeurs au moment de l'analyse.
+-- Version 2 : OPEN ... FOR ... USING (SQL dynamique natif) analyse, lie et exécute
+-- en un seul appel -> l'optimiseur voit les valeurs, comme une application.
+-- De plus, un commentaire portant les paramètres est ajouté à la fin du texte :
+-- chaque jeu de paramètres a son propre curseur, optimisé pour ses propres
+-- valeurs (sinon la période de 12 mois réutiliserait le plan calculé pour 1 mois).
+
+-- Libellé des paramètres réellement utilisés par la requête
+CREATE OR REPLACE FUNCTION texte_params (
+  p_sql CLOB, p_date_debut DATE, p_date_fin DATE, p_id_client NUMBER
+) RETURN VARCHAR2 AS
+  FUNCTION utilise(p_bind VARCHAR2) RETURN BOOLEAN IS
+  BEGIN
+    RETURN REGEXP_LIKE(p_sql, ':' || p_bind || '([^[:alnum:]_]|$)', 'i');
+  END;
+BEGIN
+  RETURN RTRIM(
+       CASE WHEN utilise('date_debut') THEN 'date_debut=' || TO_CHAR(p_date_debut, 'YYYY-MM-DD') || ';' END
+    || CASE WHEN utilise('date_fin')   THEN 'date_fin='   || TO_CHAR(p_date_fin,   'YYYY-MM-DD') || ';' END
+    || CASE WHEN utilise('id_client')  THEN 'id_client='  || p_id_client || ';' END, ';');
+END texte_params;
+/
+SHOW ERRORS FUNCTION &cible..texte_params
+
+-- Ouvre la requête avec ses valeurs liées DANS L'ORDRE où les binds apparaissent.
+-- Chaque bind (:date_debut, :date_fin, :id_client) doit apparaître au plus une fois.
+CREATE OR REPLACE FUNCTION ouvrir_curseur (
+  p_sql CLOB, p_date_debut DATE, p_date_fin DATE, p_id_client NUMBER
+) RETURN SYS_REFCURSOR AS
+  rc SYS_REFCURSOR;
+  TYPE t_pos IS TABLE OF VARCHAR2(1) INDEX BY PLS_INTEGER;
+  ordre_pos t_pos;
+  v_ordre VARCHAR2(3);
+  i PLS_INTEGER;
+  PROCEDURE noter(p_bind VARCHAR2, p_code VARCHAR2) IS
+    n PLS_INTEGER := REGEXP_COUNT(p_sql, ':' || p_bind || '([^[:alnum:]_]|$)', 1, 'i');
+  BEGIN
+    IF n > 1 THEN
+      RAISE_APPLICATION_ERROR(-20002, 'Le bind :' || p_bind || ' apparaît ' || n || ' fois : un seul usage autorisé.');
+    ELSIF n = 1 THEN
+      ordre_pos(REGEXP_INSTR(p_sql, ':' || p_bind || '([^[:alnum:]_]|$)', 1, 1, 0, 'i')) := p_code;
+    END IF;
+  END;
+BEGIN
+  noter('date_debut', 'D');
+  noter('date_fin',   'F');
+  noter('id_client',  'C');
+  i := ordre_pos.FIRST;
+  WHILE i IS NOT NULL LOOP
+    v_ordre := v_ordre || ordre_pos(i);
+    i := ordre_pos.NEXT(i);
+  END LOOP;
+  CASE NVL(v_ordre, '-')
+    WHEN '-'   THEN OPEN rc FOR p_sql;
+    WHEN 'D'   THEN OPEN rc FOR p_sql USING p_date_debut;
+    WHEN 'F'   THEN OPEN rc FOR p_sql USING p_date_fin;
+    WHEN 'C'   THEN OPEN rc FOR p_sql USING p_id_client;
+    WHEN 'DF'  THEN OPEN rc FOR p_sql USING p_date_debut, p_date_fin;
+    WHEN 'FD'  THEN OPEN rc FOR p_sql USING p_date_fin, p_date_debut;
+    WHEN 'DC'  THEN OPEN rc FOR p_sql USING p_date_debut, p_id_client;
+    WHEN 'CD'  THEN OPEN rc FOR p_sql USING p_id_client, p_date_debut;
+    WHEN 'FC'  THEN OPEN rc FOR p_sql USING p_date_fin, p_id_client;
+    WHEN 'CF'  THEN OPEN rc FOR p_sql USING p_id_client, p_date_fin;
+    WHEN 'DFC' THEN OPEN rc FOR p_sql USING p_date_debut, p_date_fin, p_id_client;
+    WHEN 'DCF' THEN OPEN rc FOR p_sql USING p_date_debut, p_id_client, p_date_fin;
+    WHEN 'FDC' THEN OPEN rc FOR p_sql USING p_date_fin, p_date_debut, p_id_client;
+    WHEN 'FCD' THEN OPEN rc FOR p_sql USING p_date_fin, p_id_client, p_date_debut;
+    WHEN 'CDF' THEN OPEN rc FOR p_sql USING p_id_client, p_date_debut, p_date_fin;
+    WHEN 'CFD' THEN OPEN rc FOR p_sql USING p_id_client, p_date_fin, p_date_debut;
+  END CASE;
+  RETURN rc;
+END ouvrir_curseur;
+/
+SHOW ERRORS FUNCTION &cible..ouvrir_curseur
+
+PROMPT === Procédure MESURER (version 2) ===
 CREATE OR REPLACE PROCEDURE mesurer (
   p_requete     IN VARCHAR2,
   p_version     IN VARCHAR2,
@@ -90,10 +171,10 @@ CREATE OR REPLACE PROCEDURE mesurer (
   p_nb_runs     IN PLS_INTEGER DEFAULT 5,
   p_commentaire IN VARCHAR2    DEFAULT NULL
 ) AS
-  v_sql      CLOB := RTRIM(RTRIM(p_sql), ';');
   v_params   VARCHAR2(200);
+  v_sql      CLOB;
+  rc         SYS_REFCURSOR;
   c          INTEGER;
-  rc         INTEGER;
   n_lignes   NUMBER;
   lr0 NUMBER; lr1 NUMBER; pr0 NUMBER; pr1 NUMBER;
   t0 TIMESTAMP(6); t1 TIMESTAMP(6);
@@ -108,34 +189,23 @@ CREATE OR REPLACE PROCEDURE mesurer (
      WHERE s.name = p_nom;
     RETURN v;
   END;
-
-  FUNCTION utilise(p_bind VARCHAR2) RETURN BOOLEAN IS
-  BEGIN
-    RETURN REGEXP_LIKE(v_sql, ':' || p_bind || '([^[:alnum:]_]|$)', 'i');
-  END;
 BEGIN
   IF p_nb_runs < 5 THEN
     RAISE_APPLICATION_ERROR(-20001, 'Le sujet impose au moins 5 exécutions mesurées.');
   END IF;
-
-  v_params := RTRIM(
-       CASE WHEN utilise('date_debut') THEN 'date_debut=' || TO_CHAR(p_date_debut, 'YYYY-MM-DD') || ';' END
-    || CASE WHEN utilise('date_fin')   THEN 'date_fin='   || TO_CHAR(p_date_fin,   'YYYY-MM-DD') || ';' END
-    || CASE WHEN utilise('id_client')  THEN 'id_client='  || p_id_client || ';' END, ';');
+  v_params := texte_params(p_sql, p_date_debut, p_date_fin, p_id_client);
+  -- Un curseur par jeu de paramètres (voir explication plus haut)
+  v_sql := RTRIM(RTRIM(p_sql), ';') || CHR(10) || '/* p: ' || NVL(v_params, '-') || ' */';
 
   -- Run 0 = chauffe (enregistrée mais exclue de la médiane), puis runs 1..N
+  -- Temps mesuré : analyse (douce après la chauffe) + exécution + lecture de toutes les lignes
   FOR r IN 0 .. p_nb_runs LOOP
-    c := DBMS_SQL.OPEN_CURSOR;
-    DBMS_SQL.PARSE(c, v_sql, DBMS_SQL.NATIVE);
-    IF utilise('date_debut') THEN DBMS_SQL.BIND_VARIABLE(c, ':date_debut', p_date_debut); END IF;
-    IF utilise('date_fin')   THEN DBMS_SQL.BIND_VARIABLE(c, ':date_fin',   p_date_fin);   END IF;
-    IF utilise('id_client')  THEN DBMS_SQL.BIND_VARIABLE(c, ':id_client',  p_id_client);  END IF;
-
     n_lignes := 0;
     lr0 := stat('session logical reads');
     pr0 := stat('physical reads');
     t0  := SYSTIMESTAMP;
-    rc  := DBMS_SQL.EXECUTE(c);
+    rc  := ouvrir_curseur(v_sql, p_date_debut, p_date_fin, p_id_client);
+    c   := DBMS_SQL.TO_CURSOR_NUMBER(rc);
     WHILE DBMS_SQL.FETCH_ROWS(c) > 0 LOOP
       n_lignes := n_lignes + 1;
     END LOOP;
@@ -164,7 +234,7 @@ BEGIN
     || v_lignes || ' lignes');
 EXCEPTION
   WHEN OTHERS THEN
-    IF DBMS_SQL.IS_OPEN(c) THEN DBMS_SQL.CLOSE_CURSOR(c); END IF;
+    IF c IS NOT NULL AND DBMS_SQL.IS_OPEN(c) THEN DBMS_SQL.CLOSE_CURSOR(c); END IF;
     RAISE;
 END mesurer;
 /
@@ -232,24 +302,24 @@ CREATE OR REPLACE PROCEDURE preparer_plan (
   p_date_fin   IN DATE   DEFAULT NULL,
   p_id_client  IN NUMBER DEFAULT NULL
 ) AS
-  -- Premier mot-clé SELECT (marche aussi pour WITH ... AS (SELECT ...) : l'indication
-  -- GATHER_PLAN_STATISTICS s'applique à toute l'instruction)
-  v_sql CLOB := REGEXP_REPLACE(RTRIM(RTRIM(p_sql), ';'), '(^|[^[:alnum:]_])SELECT([^[:alnum:]_])',
-                                '\1SELECT /*+ GATHER_PLAN_STATISTICS */\2', 1, 1, 'i');
-  c INTEGER; rc INTEGER;
+  v_params VARCHAR2(200);
+  v_sql    CLOB;
+  rc SYS_REFCURSOR;
+  c  INTEGER;
   v_sql_id VARCHAR2(13); v_child NUMBER;
 BEGIN
-  c := DBMS_SQL.OPEN_CURSOR;
-  DBMS_SQL.PARSE(c, v_sql, DBMS_SQL.NATIVE);
-  IF REGEXP_LIKE(v_sql, ':date_debut([^[:alnum:]_]|$)', 'i') THEN DBMS_SQL.BIND_VARIABLE(c, ':date_debut', p_date_debut); END IF;
-  IF REGEXP_LIKE(v_sql, ':date_fin([^[:alnum:]_]|$)', 'i')   THEN DBMS_SQL.BIND_VARIABLE(c, ':date_fin',   p_date_fin);   END IF;
-  IF REGEXP_LIKE(v_sql, ':id_client([^[:alnum:]_]|$)', 'i')  THEN DBMS_SQL.BIND_VARIABLE(c, ':id_client',  p_id_client);  END IF;
-  rc := DBMS_SQL.EXECUTE(c);
+  v_params := texte_params(p_sql, p_date_debut, p_date_fin, p_id_client);
+  -- Même texte que MESURER (commentaire de paramètres compris), plus l'indication
+  -- GATHER_PLAN_STATISTICS après le premier SELECT (marche aussi avec WITH)
+  v_sql := REGEXP_REPLACE(RTRIM(RTRIM(p_sql), ';'), '(^|[^[:alnum:]_])SELECT([^[:alnum:]_])',
+                          '\1SELECT /*+ GATHER_PLAN_STATISTICS */\2', 1, 1, 'i')
+           || CHR(10) || '/* p: ' || NVL(v_params, '-') || ' */';
+  rc := ouvrir_curseur(v_sql, p_date_debut, p_date_fin, p_id_client);
+  c  := DBMS_SQL.TO_CURSOR_NUMBER(rc);
   WHILE DBMS_SQL.FETCH_ROWS(c) > 0 LOOP NULL; END LOOP;
   DBMS_SQL.CLOSE_CURSOR(c);
 
-  -- Retrouver le curseur par son texte exact (la requête de recherche a un texte
-  -- différent, elle ne peut donc pas se trouver elle-même)
+  -- Retrouver le curseur par son texte exact
   SELECT sql_id, child_number INTO v_sql_id, v_child
     FROM v$sql
    WHERE DBMS_LOB.COMPARE(sql_fulltext, v_sql) = 0
@@ -260,11 +330,11 @@ BEGIN
   INSERT INTO plan_courant (sql_id, child_number, texte)
   VALUES (v_sql_id, v_child, DBMS_LOB.SUBSTR(v_sql, 200, 1));
   COMMIT;
-  DBMS_OUTPUT.PUT_LINE('Plan prêt : sql_id=' || v_sql_id || ', child=' || v_child
+  DBMS_OUTPUT.PUT_LINE('Plan prêt : sql_id=' || v_sql_id || ' [' || v_params || ']'
                        || '  -> lancer @07p_plan.sql <schéma> pour l''afficher');
 EXCEPTION
   WHEN OTHERS THEN
-    IF DBMS_SQL.IS_OPEN(c) THEN DBMS_SQL.CLOSE_CURSOR(c); END IF;
+    IF c IS NOT NULL AND DBMS_SQL.IS_OPEN(c) THEN DBMS_SQL.CLOSE_CURSOR(c); END IF;
     RAISE;
 END preparer_plan;
 /

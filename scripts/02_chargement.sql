@@ -18,6 +18,10 @@ SET ECHO OFF VERIFY OFF FEEDBACK ON TIMING ON LINESIZE 200 PAGESIZE 100
 WHENEVER SQLERROR CONTINUE
 ALTER SESSION SET CONTAINER = FREEPDB1;
 ALTER SESSION SET CURRENT_SCHEMA = SHOP;
+-- Séparateur décimal fixé : sans cela, un nombre converti en texte s'écrit
+-- '12,50' sur un poste en français et '12.50' sur un poste en anglais
+-- (sommes de contrôle différentes pour des données identiques). Révision B.
+ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '.,';
 SPOOL ../logs/02_chargement.log
 
 DEFINE pct = &1
@@ -191,8 +195,14 @@ SELECT COUNT(*) AS controle_nb_lignes, SUM(quantite * prix_unitaire) AS controle
   FROM lignes_commande;
 
 PROMPT -- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
+-- Affichage en entier complet (sinon notation scientifique : 4,2800E+13 cache les chiffres)
+COLUMN cs_clients   FORMAT 99999999999999999999
+COLUMN cs_produits  FORMAT 99999999999999999999
+COLUMN cs_commandes FORMAT 99999999999999999999
+COLUMN cs_lignes    FORMAT 99999999999999999999
+-- Les prix sont convertis avec un format explicite : résultat indépendant de la langue du poste
 SELECT (SELECT SUM(ORA_HASH(id_client||':'||nom||':'||email||':'||region||':'||TO_CHAR(date_inscription,'YYYYMMDD'))) FROM clients) AS cs_clients,
-       (SELECT SUM(ORA_HASH(id_produit||':'||id_categorie||':'||prix_courant)) FROM produits) AS cs_produits,
+       (SELECT SUM(ORA_HASH(id_produit||':'||id_categorie||':'||TO_CHAR(prix_courant,'FM99999990.00'))) FROM produits) AS cs_produits,
        (SELECT SUM(ORA_HASH(id_commande||':'||id_client||':'||TO_CHAR(date_commande,'YYYYMMDDHH24MISS')||':'||statut)) FROM commandes) AS cs_commandes,
-       (SELECT SUM(ORA_HASH(id_commande||':'||id_produit||':'||quantite||':'||prix_unitaire)) FROM lignes_commande) AS cs_lignes
+       (SELECT SUM(ORA_HASH(id_commande||':'||id_produit||':'||quantite||':'||TO_CHAR(prix_unitaire,'FM99999990.00'))) FROM lignes_commande) AS cs_lignes
   FROM dual;

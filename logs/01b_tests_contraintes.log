@@ -1,124 +1,145 @@
 ===== Jeu minimal valide (annule a la fin) =====
 
-1 ligne créée.
+1 row created.
 
 
-1 ligne créée.
+1 row created.
 
 
-1 ligne créée.
+1 row created.
 
 
-1 ligne créée.
+1 row created.
 
 
-1 ligne créée.
+1 row created.
 
 
-1 ligne créée.
+1 row created.
 
 -- [REFUSE] statut inconnu (attendu : ORA-02290, CK_COMMANDES_STATUT)
 INSERT INTO commandes (id_commande, id_client, date_commande, statut)
 *
-ERREUR à la ligne 1 :
-ORA-02290: violation de contraintes (SHOP.CK_COMMANDES_STATUT) de vérification 
-Aide : https://docs.oracle.com/error-help/db/ora-02290/ 
+ERROR at line 1:
+ORA-02290: check constraint (SHOP.CK_COMMANDES_STATUT) violated
+Help: https://docs.oracle.com/error-help/db/ora-02290/ 
 
 
 -- [REFUSE] date de commande absente (attendu : ORA-01400)
   VALUES (999903, 999901, NULL, 'PAYEE')
                           *
-ERREUR à la ligne 2 :
-ORA-01400: impossible d'insérer NULL dans ("SHOP"."COMMANDES"."DATE_COMMANDE") 
-Aide : https://docs.oracle.com/error-help/db/ora-01400/ 
+ERROR at line 2:
+ORA-01400: cannot insert NULL into ("SHOP"."COMMANDES"."DATE_COMMANDE")
+Help: https://docs.oracle.com/error-help/db/ora-01400/ 
 
 
 -- [REFUSE] quantite nulle (attendu : ORA-02290, CK_LIGNES_QUANTITE)
 INSERT INTO lignes_commande (id_commande, id_produit, quantite, prix_unitaire)
 *
-ERREUR à la ligne 1 :
-ORA-02290: violation de contraintes (SHOP.CK_LIGNES_QUANTITE) de vérification 
-Aide : https://docs.oracle.com/error-help/db/ora-02290/ 
+ERROR at line 1:
+ORA-02290: check constraint (SHOP.CK_LIGNES_QUANTITE) violated
+Help: https://docs.oracle.com/error-help/db/ora-02290/ 
 
 
 -- [REFUSE] quantite negative (attendu : ORA-02290, CK_LIGNES_QUANTITE)
 INSERT INTO lignes_commande (id_commande, id_produit, quantite, prix_unitaire)
 *
-ERREUR à la ligne 1 :
-ORA-02290: violation de contraintes (SHOP.CK_LIGNES_QUANTITE) de vérification 
-Aide : https://docs.oracle.com/error-help/db/ora-02290/ 
+ERROR at line 1:
+ORA-02290: check constraint (SHOP.CK_LIGNES_QUANTITE) violated
+Help: https://docs.oracle.com/error-help/db/ora-02290/ 
 
 
 -- [REFUSE] prix unitaire nul (attendu : ORA-02290, CK_LIGNES_PRIX)
 INSERT INTO lignes_commande (id_commande, id_produit, quantite, prix_unitaire)
 *
-ERREUR à la ligne 1 :
-ORA-02290: violation de contraintes (SHOP.CK_LIGNES_PRIX) de vérification 
-Aide : https://docs.oracle.com/error-help/db/ora-02290/ 
+ERROR at line 1:
+ORA-02290: check constraint (SHOP.CK_LIGNES_PRIX) violated
+Help: https://docs.oracle.com/error-help/db/ora-02290/ 
 
 
 -- [REFUSE] prix courant negatif (attendu : ORA-02290, CK_PRODUITS_PRIX)
 INSERT INTO produits (id_produit, id_categorie, nom, prix_courant)
 *
-ERREUR à la ligne 1 :
-ORA-02290: violation de contraintes (SHOP.CK_PRODUITS_PRIX) de vérification 
-Aide : https://docs.oracle.com/error-help/db/ora-02290/ 
+ERROR at line 1:
+ORA-02290: check constraint (SHOP.CK_PRODUITS_PRIX) violated
+Help: https://docs.oracle.com/error-help/db/ora-02290/ 
 
 
 -- [REFUSE] e-mail deja utilise (attendu : ORA-00001, UQ_CLIENTS_EMAIL)
 INSERT INTO clients (id_client, nom, prenom, email, region)
 *
-ERREUR à la ligne 1 :
-ORA-00001: violation de contrainte unique (SHOP.UQ_CLIENTS_EMAIL) sur la table SHOP.CLIENTS colonnes (EMAIL) 
-ORA-03301: (Détails ORA-00001) la ligne avec les valeurs de colonne (EMAIL:'test.contraintes@exemple.com') existe déjà 
-Aide : https://docs.oracle.com/error-help/db/ora-00001/ 
+ERROR at line 1:
+ORA-00001: unique constraint (SHOP.UQ_CLIENTS_EMAIL) violated on table SHOP.CLIENTS columns (EMAIL)
+ORA-03301: (ORA-00001 details) row with column values (EMAIL:'test.contraintes@exemple.com') already exists
+Help: https://docs.oracle.com/error-help/db/ora-00001/ 
 
 
 -- [REFUSE] meme produit deux fois dans une commande (attendu : ORA-00001, PK_LIGNES)
 INSERT INTO lignes_commande (id_commande, id_produit, quantite, prix_unitaire)
 *
-ERREUR à la ligne 1 :
-ORA-00001: violation de contrainte unique (SHOP.PK_LIGNES) sur la table SHOP.LIGNES_COMMANDE colonnes (ID_COMMANDE, ID_PRODUIT) 
-ORA-03301: (Détails ORA-00001) la ligne avec les valeurs de colonne (ID_COMMANDE:999901, ID_PRODUIT:999901) existe déjà 
-Aide : https://docs.oracle.com/error-help/db/ora-00001/ 
+ERROR at line 1:
+ORA-00001: unique constraint (SHOP.PK_LIGNES) violated on table SHOP.LIGNES_COMMANDE columns (ID_COMMANDE, ID_PRODUIT)
+ORA-03301: (ORA-00001 details) row with column values (ID_COMMANDE:999901, ID_PRODUIT:999901) already exists
+Help: https://docs.oracle.com/error-help/db/ora-00001/ 
 
 
 -- [REFUSE] commande d'un client inexistant (attendu : ORA-02291, FK_COMMANDES_CLIENT)
 INSERT INTO commandes (id_commande, id_client, date_commande, statut)
 *
-ERREUR à la ligne 1 :
-ORA-02291: violation de contrainte d'intégrité (SHOP.FK_COMMANDES_CLIENT) - clé parent introuvable 
-Aide : https://docs.oracle.com/error-help/db/ora-02291/ 
+ERROR at line 1:
+ORA-02291: integrity constraint (SHOP.FK_COMMANDES_CLIENT) violated - parent key not found
+Help: https://docs.oracle.com/error-help/db/ora-02291/ 
 
 
 -- [REFUSE] suppression d'un client qui a des commandes (attendu : ORA-02292)
 DELETE FROM clients WHERE id_client = 999901
 *
-ERREUR à la ligne 1 :
-ORA-02292: violation de contrainte (SHOP.FK_COMMANDES_CLIENT) d'intégrité - enregistrement fils existant 
-Aide : https://docs.oracle.com/error-help/db/ora-02292/ 
+ERROR at line 1:
+ORA-02292: integrity constraint (SHOP.FK_COMMANDES_CLIENT) violated - child record found
+Help: https://docs.oracle.com/error-help/db/ora-02292/ 
 
 
 -- [ACCEPTE] le prix historique peut differer du prix courant (10 -> 8,50)
 
-1 ligne créée.
+1 row created.
 
 
 ID_PRODUIT PRIX_COURANT PRIX_UNITAIRE                                                                                                                                                                   
 ---------- ------------ -------------                                                                                                                                                                   
     999901           10            10                                                                                                                                                                   
-    999902           20           8,5                                                                                                                                                                   
+    999902           20           8.5                                                                                                                                                                   
 
-2 lignes sélectionnées.
+2 rows selected.
+
+-- [LIMITE] quantite decimale 2,5 : ACCEPTEE SANS ERREUR, arrondie a 3
+--          NUMBER(6,0) arrondit a l'entier AVANT le controle CK_LIGNES_QUANTITE
+
+1 row updated.
+
+
+ID_PRODUIT QUANTITE_STOCKEE                                                                                                                                                                             
+---------- ----------------                                                                                                                                                                             
+    999902                3                                                                                                                                                                             
+
+1 row selected.
+
+-- [REFUSE] quantite 0,4 : arrondie a 0, puis refusee (attendu : ORA-02290, CK_LIGNES_QUANTITE)
+--          le message ne parle pas de decimale : l'arrondi est silencieux
+UPDATE lignes_commande SET quantite = 0.4
+*
+ERROR at line 1:
+ORA-02290: check constraint (SHOP.CK_LIGNES_QUANTITE) violated
+Help: https://docs.oracle.com/error-help/db/ora-02290/ 
+
 
 ===== Nettoyage : tout est annule =====
 
-Annulation effectuée.
+Rollback complete.
 
 
 LIGNES_RESTANTES                                                                                                                                                                                        
 ----------------                                                                                                                                                                                        
                0                                                                                                                                                                                        
 
-1 ligne sélectionnée.
+1 row selected.
 

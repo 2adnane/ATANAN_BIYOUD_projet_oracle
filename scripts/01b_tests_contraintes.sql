@@ -68,6 +68,25 @@ SELECT l.id_produit, p.prix_courant, l.prix_unitaire
   FROM lignes_commande l JOIN produits p ON p.id_produit = l.id_produit
  WHERE l.id_commande = 999901 ORDER BY l.id_produit;
 
+PROMPT -- [LIMITE] quantite decimale 2,5 : ACCEPTEE SANS ERREUR, arrondie a 3
+PROMPT --          NUMBER(6,0) arrondit a l'entier AVANT le controle CK_LIGNES_QUANTITE
+UPDATE lignes_commande SET quantite = 2.5
+ WHERE id_commande = 999901 AND id_produit = 999902;
+SELECT id_produit, quantite AS quantite_stockee
+  FROM lignes_commande WHERE id_commande = 999901 AND id_produit = 999902;
+
+PROMPT -- [REFUSE] quantite 0,4 : arrondie a 0, puis refusee (attendu : ORA-02290, CK_LIGNES_QUANTITE)
+PROMPT --          le message ne parle pas de decimale : l'arrondi est silencieux
+UPDATE lignes_commande SET quantite = 0.4
+ WHERE id_commande = 999901 AND id_produit = 999902;
+
+-- Conclusion pour le rapport (partie 1, intégrité) : le type NUMBER(6,0) garantit
+-- qu'une quantité stockée est entière, mais il ne REFUSE pas une saisie décimale,
+-- il la modifie. Un CHECK (quantite = TRUNC(quantite)) ne servirait à rien sur
+-- NUMBER(6,0), car l'arrondi a lieu avant le contrôle. Pour refuser 2,5, il
+-- faudrait déclarer la colonne avec décimales, par exemple NUMBER(8,2), plus ce
+-- CHECK ; sinon, le contrôle doit se faire dans l'application. Décision : JOURNAL.
+
 PROMPT ===== Nettoyage : tout est annule =====
 ROLLBACK;
 SELECT COUNT(*) AS lignes_restantes FROM clients WHERE id_client IN (999901, 999902);

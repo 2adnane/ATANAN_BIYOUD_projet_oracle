@@ -145,14 +145,14 @@ ROLE_OPERATEUR   COMMANDES                STATUT         UPDATE
 
 NB_CLIENTS
 ----------
-         2
+     20000
 
 1 row selected.
 
 
 NB_PRODUITS
 -----------
-          2
+       5000
 
 1 row selected.
 
@@ -217,24 +217,25 @@ COMMANDE_TEST_RESTANTE
 
 NB_LIGNES_VENTES
 ----------------
-               2
+          643662
 
 1 row selected.
 
 
 NB_COMMANDES
 ------------
-           1
+      200000
 
 1 row selected.
 
 
- ID_CLIENT REGION                         EMAIL_PSEUDO
----------- ------------------------------ ----------------------------------------------------------------
-         1 Tanger                         492736E67F3C60BC26EA3B68E437A552AB1051E66AB0729F692686D5E41F165F
-         2 Rabat                          266C29BCC7B611D93947BF79587FEE355C895A535122BEC4121FFE91DDAE94EF
+ ID_CLIENT REGION                                   EMAIL_PSEUDO
+---------- ---------------------------------------- ----------------------------------------------------------------
+         1 Souss-Massa                              022B50EF25C52BA402AB7E2482009E379F2B26FBE2919E0D4E3E62A2AE069C0D
+         2 Dakhla                                   7D60CA623399EDA4D46FC0F2C732636079C57DB5B3AC9DA60F12F7C66A9BA268
+         3 Marrakech-Safi                           4C3910C4C7A1B4C5B184A18C5A2F8256717F46492543F71A408076523AC8D4A4
 
-2 rows selected.
+3 rows selected.
 
 -- [REFUSÉ] lire la table CLIENTS directement (attendu : ORA-00942, objet invisible)
 SELECT nom, email, telephone FROM shop.clients

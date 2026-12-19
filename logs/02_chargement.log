@@ -2,202 +2,202 @@
                                                                                                                                                                                                         
                                                                                                                                                                                                         
 
-1 ligne sélectionnée.
+1 row selected.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.01
 Volumes : clients=     20000 produits=      5000 commandes=    200000 gros_clients=       200 produits_populaires=      1000
 ===== 0. Remise a vide (enfants d'abord) =====
 
-643662 lignes supprimées.
+0 rows deleted.
 
-Ecoulé : 00 :00 :33.81
+Elapsed: 00:00:00.01
 
-200000 lignes supprimées.
+0 rows deleted.
 
-Ecoulé : 00 :00 :12.23
+Elapsed: 00:00:00.02
 
-5000 lignes supprimées.
+0 rows deleted.
 
-Ecoulé : 00 :00 :00.55
+Elapsed: 00:00:00.02
 
-20000 lignes supprimées.
+0 rows deleted.
 
-Ecoulé : 00 :00 :01.43
+Elapsed: 00:00:00.01
 
-30 lignes supprimées.
+0 rows deleted.
 
-Ecoulé : 00 :00 :00.02
+Elapsed: 00:00:00.02
 
-Validation effectuée.
+Commit complete.
 
-Ecoulé : 00 :00 :00.02
+Elapsed: 00:00:00.00
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.02
+Elapsed: 00:00:00.02
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.01
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.01
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.00
 ===== 1. Categories =====
 
-Procédure PL/SQL terminée avec succès.
+PL/SQL procedure successfully completed.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.00
 
-30 lignes créées.
+30 rows created.
 
-Ecoulé : 00 :00 :00.02
+Elapsed: 00:00:00.04
 
-Validation effectuée.
+Commit complete.
 
-Ecoulé : 00 :00 :00.00
+Elapsed: 00:00:00.00
 ===== 2. Produits =====
 
-Procédure PL/SQL terminée avec succès.
+PL/SQL procedure successfully completed.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.01
 
-5000 lignes créées.
+5000 rows created.
 
-Ecoulé : 00 :00 :00.29
+Elapsed: 00:00:00.24
 
-Validation effectuée.
+Commit complete.
 
-Ecoulé : 00 :00 :00.01
+Elapsed: 00:00:00.01
 ===== 3. Clients =====
 
-Procédure PL/SQL terminée avec succès.
+PL/SQL procedure successfully completed.
 
-Ecoulé : 00 :00 :00.00
+Elapsed: 00:00:00.00
 
-20000 lignes créées.
+20000 rows created.
 
-Ecoulé : 00 :00 :09.82
+Elapsed: 00:00:04.66
 
-Validation effectuée.
+Commit complete.
 
-Ecoulé : 00 :00 :00.00
+Elapsed: 00:00:00.03
 ===== 4. Saisonnalite : poids par mois (24 mois) =====
 
-Table créée.
+Table created.
 
-Ecoulé : 00 :00 :00.09
+Elapsed: 00:00:00.22
 
 MOIS         POIDS       PART                                                                                                                                                                           
 ------- ---------- ----------                                                                                                                                                                           
-2024-01        1,6      ,0516                                                                                                                                                                           
-2024-02          1      ,0322                                                                                                                                                                           
-2024-03         ,8      ,0258                                                                                                                                                                           
-2024-04         ,8      ,0258                                                                                                                                                                           
-2024-05         ,9       ,029                                                                                                                                                                           
-2024-06          1      ,0322                                                                                                                                                                           
-2024-07        1,7      ,0548                                                                                                                                                                           
-2024-08         ,9       ,029                                                                                                                                                                           
-2024-09         ,9       ,029                                                                                                                                                                           
-2024-10         ,9       ,029                                                                                                                                                                           
-2024-11        1,6      ,0516                                                                                                                                                                           
-2024-12          2      ,0645                                                                                                                                                                           
-2025-01       1,92      ,0619                                                                                                                                                                           
-2025-02        1,2      ,0387                                                                                                                                                                           
-2025-03        ,96      ,0309                                                                                                                                                                           
-2025-04        ,96      ,0309                                                                                                                                                                           
-2025-05       1,08      ,0348                                                                                                                                                                           
-2025-06        1,2      ,0387                                                                                                                                                                           
-2025-07       2,04      ,0658                                                                                                                                                                           
-2025-08       1,08      ,0348                                                                                                                                                                           
-2025-09       1,08      ,0348                                                                                                                                                                           
-2025-10       1,08      ,0348                                                                                                                                                                           
-2025-11       1,92      ,0619                                                                                                                                                                           
-2025-12        2,4      ,0774                                                                                                                                                                           
+2024-01        1.6      .0516                                                                                                                                                                           
+2024-02          1      .0322                                                                                                                                                                           
+2024-03         .8      .0258                                                                                                                                                                           
+2024-04         .8      .0258                                                                                                                                                                           
+2024-05         .9       .029                                                                                                                                                                           
+2024-06          1      .0322                                                                                                                                                                           
+2024-07        1.7      .0548                                                                                                                                                                           
+2024-08         .9       .029                                                                                                                                                                           
+2024-09         .9       .029                                                                                                                                                                           
+2024-10         .9       .029                                                                                                                                                                           
+2024-11        1.6      .0516                                                                                                                                                                           
+2024-12          2      .0645                                                                                                                                                                           
+2025-01       1.92      .0619                                                                                                                                                                           
+2025-02        1.2      .0387                                                                                                                                                                           
+2025-03        .96      .0309                                                                                                                                                                           
+2025-04        .96      .0309                                                                                                                                                                           
+2025-05       1.08      .0348                                                                                                                                                                           
+2025-06        1.2      .0387                                                                                                                                                                           
+2025-07       2.04      .0658                                                                                                                                                                           
+2025-08       1.08      .0348                                                                                                                                                                           
+2025-09       1.08      .0348                                                                                                                                                                           
+2025-10       1.08      .0348                                                                                                                                                                           
+2025-11       1.92      .0619                                                                                                                                                                           
+2025-12        2.4      .0774                                                                                                                                                                           
 
-24 lignes sélectionnées.
+24 rows selected.
 
-Ecoulé : 00 :00 :00.02
+Elapsed: 00:00:00.04
 ===== 5. Commandes : tirages aleatoires (table de travail) =====
 
-Procédure PL/SQL terminée avec succès.
+PL/SQL procedure successfully completed.
 
-Ecoulé : 00 :00 :00.00
+Elapsed: 00:00:00.00
 
-Table créée.
+Table created.
 
-Ecoulé : 00 :00 :13.82
+Elapsed: 00:00:17.18
 ===== 6. Commandes : insertion (id croissant avec la date) =====
 
-200000 lignes créées.
+200000 rows created.
 
-Ecoulé : 00 :00 :12.24
+Elapsed: 00:00:10.87
 
-Validation effectuée.
+Commit complete.
 
-Ecoulé : 00 :00 :00.02
+Elapsed: 00:00:00.01
 ===== 7. Lignes : tirage par commande (deterministe : ORA_HASH, graine 42) =====
 
-Table créée.
+Table created.
 
-Ecoulé : 00 :00 :00.56
+Elapsed: 00:00:00.93
 ===== 8. Lignes : produits candidats (80 pct sur les 20 pct populaires) =====
 
-Table créée.
+Table created.
 
-Ecoulé : 00 :00 :38.85
+Elapsed: 00:00:36.84
 ===== 9. Lignes : dedoublonnage + prix historique (85 a 105 pct du prix courant) =====
 
-643662 lignes créées.
+643662 rows created.
 
-Ecoulé : 00 :00 :27.26
+Elapsed: 00:01:06.56
 
-Validation effectuée.
+Commit complete.
 
-Ecoulé : 00 :00 :00.06
+Elapsed: 00:00:00.02
 ===== 10. Nettoyage des tables de travail =====
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.18
+Elapsed: 00:00:36.36
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.09
+Elapsed: 00:00:00.18
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.11
+Elapsed: 00:00:00.10
 
-Table supprimée.
+Table dropped.
 
-Ecoulé : 00 :00 :00.07
+Elapsed: 00:00:00.05
 ===== 11. Identites : repartir apres le plus grand id charge =====
 
-Table modifiée.
+Table altered.
 
-Ecoulé : 00 :00 :00.04
+Elapsed: 00:00:00.07
 
-Table modifiée.
+Table altered.
 
-Ecoulé : 00 :00 :00.04
+Elapsed: 00:00:00.08
 
-Table modifiée.
+Table altered.
 
-Ecoulé : 00 :00 :00.03
+Elapsed: 00:00:00.04
 
-Table modifiée.
+Table altered.
 
-Ecoulé : 00 :00 :00.04
+Elapsed: 00:00:00.04
 ===== 12. Statistiques de l'optimiseur =====
 
-Procédure PL/SQL terminée avec succès.
+PL/SQL procedure successfully completed.
 
-Ecoulé : 00 :00 :04.18
+Elapsed: 00:00:09.43
 ===== 13. Controles =====
 
 TBL                     NB                                                                                                                                                                              
@@ -208,52 +208,51 @@ PRODUITS              5000
 COMMANDES           200000                                                                                                                                                                              
 LIGNES_COMMANDE     643662                                                                                                                                                                              
 
-5 lignes sélectionnées.
+5 rows selected.
 
-Ecoulé : 00 :00 :00.08
+Elapsed: 00:00:00.07
 
 STATUT               NB        PCT                                                                                                                                                                      
 ------------ ---------- ----------                                                                                                                                                                      
-LIVREE           180856       90,4                                                                                                                                                                      
-ANNULEE            9884        4,9                                                                                                                                                                      
-EXPEDIEE           5478        2,7                                                                                                                                                                      
-PAYEE              2816        1,4                                                                                                                                                                      
-EN_ATTENTE          966         ,5                                                                                                                                                                      
+LIVREE           180856       90.4                                                                                                                                                                      
+ANNULEE            9884        4.9                                                                                                                                                                      
+EXPEDIEE           5478        2.7                                                                                                                                                                      
+PAYEE              2816        1.4                                                                                                                                                                      
+EN_ATTENTE          966         .5                                                                                                                                                                      
 
-5 lignes sélectionnées.
+5 rows selected.
 
-Ecoulé : 00 :00 :00.04
+Elapsed: 00:00:00.04
 
-PREMIERE DERNIERE                                                                                                                                                                                       
--------- --------                                                                                                                                                                                       
-01/01/24 31/12/25                                                                                                                                                                                       
+PREMIERE           DERNIERE                                                                                                                                                                             
+------------------ ------------------                                                                                                                                                                   
+01-JAN-24          31-DEC-25                                                                                                                                                                            
 
-1 ligne sélectionnée.
+1 row selected.
 
-Ecoulé : 00 :00 :00.03
+Elapsed: 00:00:00.02
 
 LIGNES_PAR_COMMANDE                                                                                                                                                                                     
 -------------------                                                                                                                                                                                     
-               3,22                                                                                                                                                                                     
+               3.22                                                                                                                                                                                     
 
-1 ligne sélectionnée.
+1 row selected.
 
-Ecoulé : 00 :00 :00.07
+Elapsed: 00:00:00.06
 
 CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL                                                                                                                                                               
 ------------------ ----------------------                                                                                                                                                               
             643662              357273211                                                                                                                                                               
 
-1 ligne sélectionnée.
+1 row selected.
 
-Ecoulé : 00 :00 :00.22
+Elapsed: 00:00:00.08
 -- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
 
-CS_CLIENTS CS_PRODUITS CS_COMMANDES  CS_LIGNES                                                                                                                                                          
----------- ----------- ------------ ----------                                                                                                                                                          
-4,2800E+13  1,0784E+13   4,2912E+14 1,3824E+15                                                                                                                                                          
+           CS_CLIENTS           CS_PRODUITS          CS_COMMANDES             CS_LIGNES                                                                                                                 
+--------------------- --------------------- --------------------- ---------------------                                                                                                                 
+       42799986830948        10690901386301       429123812069304      1381898684392104                                                                                                                 
 
-1 ligne sélectionnée.
+1 row selected.
 
-Ecoulé : 00 :00 :01.56
-SQL> exit
+Elapsed: 00:00:01.44

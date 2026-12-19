@@ -1,0 +1,369 @@
+===== 0. Remise à zéro des mesures de R2 =====
+
+12 rows deleted.
+
+
+Commit complete.
+
+######################################################################
+# 1. RÉFÉRENCE (BASE) — avant toute optimisation
+######################################################################
+===== 1.0 État de départ : statistiques et index existants =====
+
+TABLE_NAME           NUM_ROWS     BLOCKS STATS_DU
+------------------ ---------- ---------- ----------------
+CATEGORIES                 30          5 2026-12-19 20:11
+COMMANDES              200000        874 2026-12-19 20:11
+LIGNES_COMMANDE        643662       2008 2026-12-19 20:11
+PRODUITS                 5000         28 2026-12-19 20:11
+
+4 rows selected.
+
+
+TABLE_NAME         INDEX_NAME               COLONNES
+------------------ ------------------------ --------------------------------------------------
+CATEGORIES         PK_CATEGORIES            ID_CATEGORIE
+CATEGORIES         UQ_CATEGORIES_LIBELLE    LIBELLE
+COMMANDES          IX_COMMANDES_CLIENT      ID_CLIENT
+COMMANDES          PK_COMMANDES             ID_COMMANDE
+LIGNES_COMMANDE    IX_LIGNES_PRODUIT        ID_PRODUIT
+LIGNES_COMMANDE    PK_LIGNES                ID_COMMANDE, ID_PRODUIT
+PRODUITS           IX_PRODUITS_CATEGORIE    ID_CATEGORIE
+PRODUITS           PK_PRODUITS              ID_PRODUIT
+
+8 rows selected.
+
+===== 1.1 R2_BASE — période courte (1 mois : juin 2025) =====
+R2 / BASE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 113.66 ms, 2814 lectures logiques, 30 lignes
+Plan prêt : sql_id=9x74n66tmruqd, child=1  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  9x74n66tmruqd, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_BASE */
+TRUNC(c.date_commande, 'MM') AS mois,        cat.libelle AS categorie,
+      SUM(l.quantite * l.prix_unitaire) AS montant   FROM
+shop.commandes c   JOIN shop.lignes_commande l ON l.id_commande  =
+c.id_commande   JOIN shop.produits p        ON p.id_produit   =
+l.id_produit   JOIN shop.categories cat    ON cat.id_categorie =
+p.id_categorie  WHERE c.statut <> 'ANNULEE'    AND c.date_commande >=
+:date_debut    AND c.date_commande <  :date_fin  GROUP BY
+TRUNC(c.date_commande, 'MM'), cat.libelle  ORDER BY mois, categorie
+
+Plan hash value: 3762851880
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem | Used-Tmp|
+---------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                       |      1 |        |     30 |00:00:00.21 |    2814 |       |       |          |         |
+|   1 |  SORT ORDER BY             |                       |      1 |   1275 |     30 |00:00:00.21 |    2814 |  2048 |  2048 | 2048  (0)|         |
+|   2 |   HASH GROUP BY            |                       |      1 |   1275 |     30 |00:00:00.21 |    2814 |  1016K|  1016K| 1500K (0)|         |
+|*  3 |    FILTER                  |                       |      1 |        |  23404 |00:00:00.22 |    2814 |       |       |          |         |
+|*  4 |     HASH JOIN              |                       |      1 |   1275 |  23404 |00:00:00.21 |    2814 |  1538K|  1538K| 1563K (0)|         |
+|   5 |      VIEW                  | index$_join$_006      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |         |
+|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1497K (0)|         |
+|   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |         |
+|   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |         |
+|*  9 |      HASH JOIN             |                       |      1 |   1275 |  23404 |00:00:00.20 |    2808 |  2667K|  1708K| 3570K (0)|         |
+|* 10 |       HASH JOIN            |                       |      1 |   1275 |  23404 |00:00:00.43 |    2778 |  1599K|  1599K| 2346K (0)|         |
+|* 11 |        TABLE ACCESS FULL   | COMMANDES             |      1 |    400 |   7309 |00:00:00.01 |     821 |       |       |          |         |
+|  12 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.10 |    1957 |       |       |          |         |
+|  13 |       TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |         |
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - filter(:DATE_FIN>:DATE_DEBUT)
+   4 - access("CAT"."ID_CATEGORIE"="P"."ID_CATEGORIE")
+   6 - access(ROWID=ROWID)
+   9 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")
+  10 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+  11 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN AND "C"."STATUT"<>'ANNULEE'))
+
+Note
+-----
+   - this is an adaptive plan
+
+SQL_ID  9x74n66tmruqd, child number 1
+
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_BASE */
+TRUNC(c.date_commande, 'MM') AS mois,        cat.libelle AS categorie,
+      SUM(l.quantite * l.prix_unitaire) AS montant   FROM
+shop.commandes c   JOIN shop.lignes_commande l ON l.id_commande  =
+c.id_commande   JOIN shop.produits p        ON p.id_produit   =
+l.id_produit   JOIN shop.categories cat    ON cat.id_categorie =
+p.id_categorie  WHERE c.statut <> 'ANNULEE'    AND c.date_commande >=
+:date_debut    AND c.date_commande <  :date_fin  GROUP BY
+TRUNC(c.date_commande, 'MM'), cat.libelle  ORDER BY mois, categorie
+
+NOTE: cannot fetch plan for SQL_ID: 9x74n66tmruqd, CHILD_NUMBER: 1
+      Please verify value of SQL_ID and CHILD_NUMBER;
+      It could also be that the plan is no longer in cursor cache (check v$sql_plan)
+
+===== 1.2 R2_BASE — période longue (12 mois : 2025) =====
+R2 / BASE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 775.809 ms, 2814 lectures logiques, 360 lignes
+Plan prêt : sql_id=9x74n66tmruqd, child=1  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  9x74n66tmruqd, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_BASE */
+TRUNC(c.date_commande, 'MM') AS mois,        cat.libelle AS categorie,
+      SUM(l.quantite * l.prix_unitaire) AS montant   FROM
+shop.commandes c   JOIN shop.lignes_commande l ON l.id_commande  =
+c.id_commande   JOIN shop.produits p        ON p.id_produit   =
+l.id_produit   JOIN shop.categories cat    ON cat.id_categorie =
+p.id_categorie  WHERE c.statut <> 'ANNULEE'    AND c.date_commande >=
+:date_debut    AND c.date_commande <  :date_fin  GROUP BY
+TRUNC(c.date_commande, 'MM'), cat.libelle  ORDER BY mois, categorie
+
+Plan hash value: 3762851880
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  | Writes |  OMem |  1Mem | Used-Mem | Used-Tmp|
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:01.16 |    2814 |   1050 |   1050 |       |       |          |         |
+|   1 |  SORT ORDER BY             |                       |      1 |   1275 |    360 |00:00:01.16 |    2814 |   1050 |   1050 | 31744 | 31744 |28672  (0)|         |
+|   2 |   HASH GROUP BY            |                       |      1 |   1275 |    360 |00:00:01.16 |    2814 |   1050 |   1050 |  1016K|  1016K| 1497K (0)|         |
+|*  3 |    FILTER                  |                       |      1 |        |    332K|00:00:01.12 |    2814 |   1050 |   1050 |       |       |          |         |
+|*  4 |     HASH JOIN              |                       |      1 |   1275 |    332K|00:00:01.05 |    2814 |   1050 |   1050 |  1538K|  1538K| 1445K (0)|         |
+|   5 |      VIEW                  | index$_join$_006      |      1 |     30 |     30 |00:00:00.01 |       6 |      0 |      0 |       |       |          |         |
+|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |      0 |      0 |  1610K|  1610K| 1360K (0)|         |
+|   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |      0 |      0 |       |       |          |         |
+|   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |      0 |      0 |       |       |          |         |
+|*  9 |      HASH JOIN             |                       |      1 |   1275 |    332K|00:00:00.86 |    2808 |   1050 |   1050 |    24M|  3414K|   20M (1)|    9216K|
+|* 10 |       HASH JOIN            |                       |      1 |   1275 |    332K|00:00:00.45 |    2778 |      0 |      0 |  7494K|  1968K| 7862K (0)|         |
+|* 11 |        TABLE ACCESS FULL   | COMMANDES             |      1 |    400 |    103K|00:00:00.07 |     821 |      0 |      0 |       |       |          |         |
+|  12 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.11 |    1957 |      0 |      0 |       |       |          |         |
+|  13 |       TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |      0 |      0 |       |       |          |         |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - filter(:DATE_FIN>:DATE_DEBUT)
+   4 - access("CAT"."ID_CATEGORIE"="P"."ID_CATEGORIE")
+   6 - access(ROWID=ROWID)
+   9 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")
+  10 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+  11 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN AND "C"."STATUT"<>'ANNULEE'))
+
+Note
+-----
+   - this is an adaptive plan
+
+SQL_ID  9x74n66tmruqd, child number 1
+
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_BASE */
+TRUNC(c.date_commande, 'MM') AS mois,        cat.libelle AS categorie,
+      SUM(l.quantite * l.prix_unitaire) AS montant   FROM
+shop.commandes c   JOIN shop.lignes_commande l ON l.id_commande  =
+c.id_commande   JOIN shop.produits p        ON p.id_produit   =
+l.id_produit   JOIN shop.categories cat    ON cat.id_categorie =
+p.id_categorie  WHERE c.statut <> 'ANNULEE'    AND c.date_commande >=
+:date_debut    AND c.date_commande <  :date_fin  GROUP BY
+TRUNC(c.date_commande, 'MM'), cat.libelle  ORDER BY mois, categorie
+
+NOTE: cannot fetch plan for SQL_ID: 9x74n66tmruqd, CHILD_NUMBER: 1
+      Please verify value of SQL_ID and CHILD_NUMBER;
+      It could also be that the plan is no longer in cursor cache (check v$sql_plan)
+
+===== 1.3 Contrôle du résultat (période courte : 1 mois x 30 catégories attendu) =====
+
+PL/SQL procedure successfully completed.
+
+
+NB_COUPLES_MOIS_CATEGORIE TOTAL_VENTES
+------------------------- ------------
+                       30   13044473.9
+
+1 row selected.
+
+######################################################################
+# 2. DIAGNOSTIC — données d'entrée
+######################################################################
+===== 2.1 Statistiques des colonnes filtrées (COMMANDES) =====
+
+COLUMN_NAME      NUM_DISTINCT  NUM_NULLS HISTOGRAM        NUM_BUCKETS STATS_DU
+---------------- ------------ ---------- ---------------- ----------- ----------------
+ID_CLIENT               19948          0 NONE                       1 2026-12-19 20:11
+DATE_COMMANDE          200000          0 NONE                       1 2026-12-19 20:11
+STATUT                      5          0 NONE                       1 2026-12-19 20:11
+
+3 rows selected.
+
+-- Lignes réellement filtrées par période (comparer aux E-Rows du plan, ligne COMMANDES)
+
+PERIODE    COMMANDES_NON_ANNULEES
+---------- ----------------------
+juin 2025                    7309
+annee 2025                 103226
+
+2 rows selected.
+
+######################################################################
+# 3. ESSAI V1 — RÉÉCRITURE : agréger les lignes AVANT de joindre
+#    PRODUITS et CATEGORIES (une seule modification : le texte SQL)
+######################################################################
+===== 3.1 R2_V1 — période courte (juin 2025) =====
+R2 / V1_REECRITURE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 60.82 ms, 2814 lectures logiques, 30 lignes
+Plan prêt : sql_id=97f2xj95us87n, child=0  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  97f2xj95us87n, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_V1 */ x.mois, cat.libelle
+AS categorie, SUM(x.montant) AS montant   FROM (SELECT
+TRUNC(c.date_commande, 'MM') AS mois, l.id_produit,
+SUM(l.quantite * l.prix_unitaire) AS montant           FROM
+shop.commandes c           JOIN shop.lignes_commande l ON l.id_commande
+= c.id_commande          WHERE c.statut <> 'ANNULEE'            AND
+c.date_commande >= :date_debut            AND c.date_commande <
+:date_fin          GROUP BY TRUNC(c.date_commande, 'MM'), l.id_produit)
+x   JOIN shop.produits p     ON p.id_produit     = x.id_produit   JOIN
+shop.categories cat ON cat.id_categorie = p.id_categorie  GROUP BY
+x.mois, cat.libelle  ORDER BY x.mois, categorie
+
+Plan hash value: 1758579267
+
+----------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |                       |      1 |        |     30 |00:00:00.10 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY            |                       |      1 |   1275 |     30 |00:00:00.10 |    2814 |  2048 |  2048 | 2048  (0)|
+|   2 |   HASH GROUP BY           |                       |      1 |   1275 |     30 |00:00:00.09 |    2814 |   969K|   969K|          |
+|*  3 |    HASH JOIN              |                       |      1 |   1275 |   3798 |00:00:00.10 |    2814 |  1538K|  1538K| 1552K (0)|
+|   4 |     VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
+|*  5 |      HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1521K (0)|
+|   6 |       INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
+|   7 |       INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
+|*  8 |     HASH JOIN             |                       |      1 |   1275 |   3798 |00:00:00.09 |    2808 |  1423K|  1423K| 1509K (0)|
+|   9 |      VIEW                 |                       |      1 |   1275 |   3798 |00:00:00.09 |    2778 |       |       |          |
+|  10 |       HASH GROUP BY       |                       |      1 |   1275 |   3798 |00:00:00.09 |    2778 |  1169K|  1169K| 1698K (0)|
+|* 11 |        FILTER             |                       |      1 |        |  23404 |00:00:00.27 |    2778 |       |       |          |
+|* 12 |         HASH JOIN         |                       |      1 |   1275 |  23404 |00:00:00.27 |    2778 |  1695K|  1695K| 2196K (0)|
+|* 13 |          TABLE ACCESS FULL| COMMANDES             |      1 |    400 |   7309 |00:00:00.01 |     821 |       |       |          |
+|  14 |          TABLE ACCESS FULL| LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.03 |    1957 |       |       |          |
+|  15 |      TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - access("CAT"."ID_CATEGORIE"="P"."ID_CATEGORIE")
+   5 - access(ROWID=ROWID)
+   8 - access("P"."ID_PRODUIT"="X"."ID_PRODUIT")
+  11 - filter(:DATE_FIN>:DATE_DEBUT)
+  12 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+  13 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN AND "C"."STATUT"<>'ANNULEE'))
+
+Note
+-----
+   - this is an adaptive plan
+
+===== 3.2 R2_V1 — période longue (2025) =====
+R2 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 336.119 ms, 2814 lectures logiques, 360 lignes
+Plan prêt : sql_id=97f2xj95us87n, child=1  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  97f2xj95us87n, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_V1 */ x.mois, cat.libelle
+AS categorie, SUM(x.montant) AS montant   FROM (SELECT
+TRUNC(c.date_commande, 'MM') AS mois, l.id_produit,
+SUM(l.quantite * l.prix_unitaire) AS montant           FROM
+shop.commandes c           JOIN shop.lignes_commande l ON l.id_commande
+= c.id_commande          WHERE c.statut <> 'ANNULEE'            AND
+c.date_commande >= :date_debut            AND c.date_commande <
+:date_fin          GROUP BY TRUNC(c.date_commande, 'MM'), l.id_produit)
+x   JOIN shop.produits p     ON p.id_produit     = x.id_produit   JOIN
+shop.categories cat ON cat.id_categorie = p.id_categorie  GROUP BY
+x.mois, cat.libelle  ORDER BY x.mois, categorie
+
+Plan hash value: 1758579267
+
+----------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |                       |      1 |        |    360 |00:00:00.57 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY            |                       |      1 |   1275 |    360 |00:00:00.57 |    2814 | 29696 | 29696 |26624  (0)|
+|   2 |   HASH GROUP BY           |                       |      1 |   1275 |    360 |00:00:00.57 |    2814 |  1016K|  1016K| 1499K (0)|
+|*  3 |    HASH JOIN              |                       |      1 |   1275 |  46865 |00:00:00.57 |    2814 |  1538K|  1538K| 1511K (0)|
+|   4 |     VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
+|*  5 |      HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1373K (0)|
+|   6 |       INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
+|   7 |       INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
+|*  8 |     HASH JOIN             |                       |      1 |   1275 |  46865 |00:00:00.55 |    2808 |  4075K|  1864K| 4535K (0)|
+|   9 |      VIEW                 |                       |      1 |   1275 |  46865 |00:00:00.51 |    2778 |       |       |          |
+|  10 |       HASH GROUP BY       |                       |      1 |   1275 |  46865 |00:00:00.50 |    2778 |  4402K|  1439K| 4631K (0)|
+|* 11 |        FILTER             |                       |      1 |        |    332K|00:00:00.22 |    2778 |       |       |          |
+|* 12 |         HASH JOIN         |                       |      1 |   1275 |    332K|00:00:00.21 |    2778 |  7053K|  2259K| 7862K (0)|
+|* 13 |          TABLE ACCESS FULL| COMMANDES             |      1 |    400 |    103K|00:00:00.04 |     821 |       |       |          |
+|  14 |          TABLE ACCESS FULL| LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.07 |    1957 |       |       |          |
+|  15 |      TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - access("CAT"."ID_CATEGORIE"="P"."ID_CATEGORIE")
+   5 - access(ROWID=ROWID)
+   8 - access("P"."ID_PRODUIT"="X"."ID_PRODUIT")
+  11 - filter(:DATE_FIN>:DATE_DEBUT)
+  12 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+  13 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN AND "C"."STATUT"<>'ANNULEE'))
+
+Note
+-----
+   - this is an adaptive plan
+
+SQL_ID  97f2xj95us87n, child number 1
+
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2_V1 */ x.mois, cat.libelle
+AS categorie, SUM(x.montant) AS montant   FROM (SELECT
+TRUNC(c.date_commande, 'MM') AS mois, l.id_produit,
+SUM(l.quantite * l.prix_unitaire) AS montant           FROM
+shop.commandes c           JOIN shop.lignes_commande l ON l.id_commande
+= c.id_commande          WHERE c.statut <> 'ANNULEE'            AND
+c.date_commande >= :date_debut            AND c.date_commande <
+:date_fin          GROUP BY TRUNC(c.date_commande, 'MM'), l.id_produit)
+x   JOIN shop.produits p     ON p.id_produit     = x.id_produit   JOIN
+shop.categories cat ON cat.id_categorie = p.id_categorie  GROUP BY
+x.mois, cat.libelle  ORDER BY x.mois, categorie
+
+NOTE: cannot fetch plan for SQL_ID: 97f2xj95us87n, CHILD_NUMBER: 1
+      Please verify value of SQL_ID and CHILD_NUMBER;
+      It could also be that the plan is no longer in cursor cache (check v$sql_plan)
+
+===== 3.3 Équivalence BASE / V1 (deux MINUS croisés, les deux périodes) =====
+--- Période courte (juin 2025)
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+--- Période longue (2025)
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+===== Tableau comparatif R2 (médianes, chauffe exclue) =====
+
+REQUET VERSION        PARAMETRES                                    NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS LECTURES_LOGIQUES LECTURES_PHYSIQUES_MAX     LIGNES
+------ -------------- ------------------------------------------ ---------- --------------- ------------ ------------ ----------------- ---------------------- ----------
+R2     BASE           date_debut=2025-01-01;date_fin=2026-01-01           5         775.809      721.955     1150.042              2814                   1635        360
+R2     BASE           date_debut=2025-06-01;date_fin=2025-07-01           5          113.66      111.284      123.539              2814                      0         30
+R2     V1_REECRITURE  date_debut=2025-01-01;date_fin=2026-01-01           5         336.119      307.324      466.533              2814                    195        360
+R2     V1_REECRITURE  date_debut=2025-06-01;date_fin=2025-07-01           5           60.82       54.943       85.997              2814                      0         30
+
+4 rows selected.
+

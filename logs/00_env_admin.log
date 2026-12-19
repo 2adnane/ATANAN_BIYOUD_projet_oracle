@@ -1,27 +1,20 @@
-SQL> 
-SQL> -- 1. Relevé de l'environnement (partie 2.1 du sujet)
-SQL> SELECT banner_full FROM v$version;
 
 BANNER_FULL                                                                                                                                                                                             
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for Free                                                                                                                     
-Version 23.26.3.0.0                                                                                                                                                                                     
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free                                                                                                                     
+Version 23.26.4.0.0                                                                                                                                                                                     
                                                                                                                                                                                                         
 
-SQL> SELECT version_full, host_name, instance_name FROM v$instance;
 
 VERSION_FULL      HOST_NAME                                                        INSTANCE_NAME                                                                                                        
 ----------------- ---------------------------------------------------------------- ----------------                                                                                                     
-23.26.3.0.0       ATANAN                                                           free                                                                                                                 
+23.26.4.0.0       db749b3823b4                                                     FREE                                                                                                                 
 
-SQL> SELECT sys_context('USERENV','CON_NAME') AS con_name FROM dual;
 
 CON_NAME                                                                                                                                                                                                
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 FREEPDB1                                                                                                                                                                                                
 
-SQL> SELECT name, value FROM v$parameter
-  2   WHERE name IN ('sga_target','sga_max_size','pga_aggregate_target','memory_target','undo_retention');
 
 NAME                                                                                                                                                                                                    
 --------------------------------------------------------------------------------                                                                                                                        
@@ -43,87 +36,39 @@ pga_aggregate_target
 536870912                                                                                                                                                                                               
                                                                                                                                                                                                         
 
-SQL> 
-SQL> -- 2. Tablespace dédié (dossier détecté depuis le fichier SYSTEM de la PDB)
-SQL> DECLARE
-  2    v_n   NUMBER;
-  3    v_dir VARCHAR2(500);
-  4  BEGIN
-  5    SELECT COUNT(*) INTO v_n FROM dba_tablespaces WHERE tablespace_name = 'TS_SHOP';
-  6    IF v_n = 0 THEN
-  7  	 SELECT REGEXP_SUBSTR(file_name, '^.*[\/]') INTO v_dir
-  8  	   FROM dba_data_files WHERE tablespace_name = 'SYSTEM' AND ROWNUM = 1;
-  9  	 EXECUTE IMMEDIATE 'CREATE TABLESPACE TS_SHOP DATAFILE ''' || v_dir ||
- 10  	   'ts_shop01.dbf'' SIZE 500M AUTOEXTEND ON NEXT 100M MAXSIZE 2G';
- 11  	 DBMS_OUTPUT.PUT_LINE('Tablespace TS_SHOP créé dans : ' || v_dir);
- 12    ELSE
- 13  	 DBMS_OUTPUT.PUT_LINE('TS_SHOP existe déjà : rien à faire.');
- 14    END IF;
- 15  END;
- 16  /
 
-Proc�dure PL/SQL termin�e avec succ�s.
+PL/SQL procedure successfully completed.
 
-SQL> 
-SQL> -- 3. Propriétaire du schéma : sans mot de passe, aucune connexion possible
-SQL> DECLARE v_n NUMBER;
-  2  BEGIN
-  3    SELECT COUNT(*) INTO v_n FROM dba_users WHERE username = 'SHOP';
-  4    IF v_n = 0 THEN
-  5  	 EXECUTE IMMEDIATE 'CREATE USER SHOP NO AUTHENTICATION
-  6  	   DEFAULT TABLESPACE TS_SHOP TEMPORARY TABLESPACE TEMP QUOTA 1G ON TS_SHOP';
-  7  	 DBMS_OUTPUT.PUT_LINE('Utilisateur SHOP créé.');
-  8    ELSE
-  9  	 DBMS_OUTPUT.PUT_LINE('SHOP existe déjà : rien à faire.');
- 10    END IF;
- 11  END;
- 12  /
 
-Proc�dure PL/SQL termin�e avec succ�s.
+PL/SQL procedure successfully completed.
 
-SQL> 
-SQL> -- 4. Privilèges minimaux : aucun privilège ANY, aucun rôle DBA
-SQL> GRANT CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE PROCEDURE TO SHOP;
 
-Autorisation de privil�ges (GRANT) accept�e.
+PL/SQL procedure successfully completed.
 
-SQL> 
-SQL> -- 5. Vérifications (preuves pour le rapport)
-SQL> SELECT tablespace_name, status, contents FROM dba_tablespaces WHERE tablespace_name = 'TS_SHOP';
 
 TABLESPACE_NAME                STATUS    CONTENTS                                                                                                                                                       
 ------------------------------ --------- ---------------------                                                                                                                                          
 TS_SHOP                        ONLINE    PERMANENT                                                                                                                                                      
 
-SQL> SELECT file_name, ROUND(bytes/1024/1024) AS mo, autoextensible FROM dba_data_files WHERE tablespace_name = 'TS_SHOP';
 
 FILE_NAME                                                                                                                                                                                               
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         MO AUT                                                                                                                                                                                          
 ---------- ---                                                                                                                                                                                          
-C:\APP\ATANA\PRODUCT\26AI\ORADATA\FREE\FREEPDB1\TS_SHOP01.DBF                                                                                                                                           
+/opt/oracle/oradata/FREE/FREEPDB1/ts_shop01.dbf                                                                                                                                                         
        500 YES                                                                                                                                                                                          
                                                                                                                                                                                                         
 
-SQL> SELECT username, authentication_type, default_tablespace FROM dba_users WHERE username = 'SHOP';
 
 USERNAME                                                                                                                         AUTHENTI DEFAULT_TABLESPACE                                            
 -------------------------------------------------------------------------------------------------------------------------------- -------- ------------------------------                                
 SHOP                                                                                                                             NONE     TS_SHOP                                                       
 
-SQL> SELECT tablespace_name, ROUND(max_bytes/1024/1024) AS quota_mo FROM dba_ts_quotas WHERE username = 'SHOP';
 
 TABLESPACE_NAME                  QUOTA_MO                                                                                                                                                               
 ------------------------------ ----------                                                                                                                                                               
 TS_SHOP                              1024                                                                                                                                                               
 
-SQL> SELECT privilege FROM dba_sys_privs WHERE grantee = 'SHOP' ORDER BY 1;
 
-PRIVILEGE                                                                                                                                                                                               
-----------------------------------------                                                                                                                                                                
-CREATE PROCEDURE                                                                                                                                                                                        
-CREATE SEQUENCE                                                                                                                                                                                         
-CREATE TABLE                                                                                                                                                                                            
-CREATE VIEW                                                                                                                                                                                             
+no rows selected
 
-SQL> SPOOL OFF
