@@ -1,0 +1,281 @@
+===== 0. Prérequis : SHOP et ses 5 tables =====
+SHOP : 5 tables présentes.
+
+PL/SQL procedure successfully completed.
+
+===== 1. Vues de reporting (dans SHOP, en lecture seule) =====
+
+Session altered.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+Session altered.
+
+===== 2. Rôles =====
+
+PL/SQL procedure successfully completed.
+
+
+Role created.
+
+
+Role created.
+
+-- ROLE_OPERATEUR : consulter clients et produits, créer commandes et lignes,
+-- changer le statut. Rien sur les prix, aucun DELETE, aucun CREATE.
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+-- ROLE_REPORTING : lecture des seules vues, aucun accès aux tables
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+===== 3. Comptes =====
+
+User created.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+-- ADM_SHOP : compte de maintenance (décision D-06). Seul compte autorisé à
+-- supprimer des commandes : c'est lui que l'audit doit retrouver (2.3 / 4.2).
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+===== 4.1 Preuve : aucun privilège système ANY (attendu : no rows selected) =====
+
+no rows selected
+
+===== 4.2 Privilèges système (attendu : CREATE SESSION seulement) =====
+
+GRANTEE          PRIVILEGE
+---------------- ------------------------
+ADM_SHOP         CREATE SESSION
+USR_OPERATEUR    CREATE SESSION
+USR_REPORTING    CREATE SESSION
+
+3 rows selected.
+
+===== 4.3 Rôles accordés =====
+
+USERNAME         GRANTED_ROLE
+---------------- ----------------
+USR_OPERATEUR    ROLE_OPERATEUR
+USR_REPORTING    ROLE_REPORTING
+
+2 rows selected.
+
+===== 4.4 Matrice des droits objet (table entière) =====
+
+GRANTEE          OBJET                    PRIVILEGE
+---------------- ------------------------ ------------------------
+ADM_SHOP         COMMANDES                DELETE, SELECT
+ADM_SHOP         LIGNES_COMMANDE          DELETE, SELECT
+ROLE_OPERATEUR   CATEGORIES               SELECT
+ROLE_OPERATEUR   CLIENTS                  SELECT
+ROLE_OPERATEUR   COMMANDES                INSERT, SELECT
+ROLE_OPERATEUR   LIGNES_COMMANDE          INSERT, SELECT
+ROLE_OPERATEUR   PRODUITS                 SELECT
+ROLE_REPORTING   V_CLIENTS_ANALYSE        SELECT
+ROLE_REPORTING   V_HISTORIQUE_COMMANDES   SELECT
+ROLE_REPORTING   V_VENTES_DETAIL          SELECT
+
+10 rows selected.
+
+===== 4.5 Droits par colonne (UPDATE du statut uniquement) =====
+
+GRANTEE          TABLE_NAME               COLUMN_NAME    PRIVILEGE
+---------------- ------------------------ -------------- ------------------------
+ROLE_OPERATEUR   COMMANDES                STATUT         UPDATE
+
+1 row selected.
+
+######################################################################
+# 5. TESTS EN SE CONNECTANT AVEC CHAQUE COMPTE
+######################################################################
+===== 5.1 USR_OPERATEUR =====
+-- [AUTORISÉ] consulter les clients et les produits
+
+NB_CLIENTS
+----------
+         2
+
+1 row selected.
+
+
+NB_PRODUITS
+-----------
+          2
+
+1 row selected.
+
+-- [REFUSÉ] créer un objet (attendu : ORA-01031, privilège système manquant)
+CREATE TABLE t_pirate (x NUMBER)
+*
+ERROR at line 1:
+ORA-01031: insufficient privileges
+Help: https://docs.oracle.com/error-help/db/ora-01031/
+
+
+-- [AUTORISÉ] créer une commande
+
+1 row created.
+
+-- [AUTORISÉ] ajouter une ligne à cette commande (prix appliqué = prix courant)
+
+1 row created.
+
+-- [AUTORISÉ] changer le statut de la commande
+
+1 row updated.
+
+-- [REFUSÉ] modifier un prix (attendu : ORA-41900, privilège objet manquant)
+UPDATE shop.produits SET prix_courant = prix_courant * 2
+            *
+ERROR at line 1:
+ORA-41900: missing UPDATE privilege on "SHOP"."PRODUITS"
+Help: https://docs.oracle.com/error-help/db/ora-41900/
+
+
+-- [REFUSÉ] modifier autre chose que le statut (attendu : ORA-41900, UPDATE accordé sur STATUT seulement)
+UPDATE shop.commandes SET date_commande = SYSDATE - 365 WHERE id_commande = :v_cmd
+            *
+ERROR at line 1:
+ORA-41900: missing UPDATE privilege on "SHOP"."COMMANDES"
+Help: https://docs.oracle.com/error-help/db/ora-41900/
+
+
+-- [REFUSÉ] supprimer une commande (attendu : ORA-41900)
+DELETE FROM shop.commandes WHERE id_commande = :v_cmd
+                 *
+ERROR at line 1:
+ORA-41900: missing DELETE privilege on "SHOP"."COMMANDES"
+Help: https://docs.oracle.com/error-help/db/ora-41900/
+
+
+-- Annulation des écritures de test : la base reste identique
+
+Rollback complete.
+
+-- Contrôle : la commande de test ne doit plus exister (attendu : 0)
+
+COMMANDE_TEST_RESTANTE
+----------------------
+                     0
+
+1 row selected.
+
+===== 5.2 USR_REPORTING =====
+-- [AUTORISÉ] lire les vues de reporting
+
+NB_LIGNES_VENTES
+----------------
+               2
+
+1 row selected.
+
+
+NB_COMMANDES
+------------
+           1
+
+1 row selected.
+
+
+ ID_CLIENT REGION                         EMAIL_PSEUDO
+---------- ------------------------------ ----------------------------------------------------------------
+         1 Tanger                         492736E67F3C60BC26EA3B68E437A552AB1051E66AB0729F692686D5E41F165F
+         2 Rabat                          266C29BCC7B611D93947BF79587FEE355C895A535122BEC4121FFE91DDAE94EF
+
+2 rows selected.
+
+-- [REFUSÉ] lire la table CLIENTS directement (attendu : ORA-00942, objet invisible)
+SELECT nom, email, telephone FROM shop.clients
+                                       *
+ERROR at line 1:
+ORA-00942: table or view "SHOP"."CLIENTS" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+-- [REFUSÉ] lire une donnée identifiante via la vue (attendu : ORA-00904, colonne absente)
+SELECT email FROM shop.v_clients_analyse
+       *
+ERROR at line 1:
+ORA-00904: "EMAIL": invalid identifier
+Help: https://docs.oracle.com/error-help/db/ora-00904/
+
+
+-- [REFUSÉ] écrire dans une vue (attendu : ORA-41900)
+DELETE FROM shop.v_ventes_detail
+                 *
+ERROR at line 1:
+ORA-41900: missing DELETE privilege on "SHOP"."V_VENTES_DETAIL"
+Help: https://docs.oracle.com/error-help/db/ora-41900/
+
+
+UPDATE shop.v_clients_analyse SET region = 'X'
+            *
+ERROR at line 1:
+ORA-41900: missing UPDATE privilege on "SHOP"."V_CLIENTS_ANALYSE"
+Help: https://docs.oracle.com/error-help/db/ora-41900/
+
+
+-- [REFUSÉ] lire une table de commandes (attendu : ORA-00942)
+SELECT COUNT(*) FROM shop.commandes
+                          *
+ERROR at line 1:
+ORA-00942: table or view "SHOP"."COMMANDES" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+===== Retour en SYSDBA =====
+
+Session altered.
+
