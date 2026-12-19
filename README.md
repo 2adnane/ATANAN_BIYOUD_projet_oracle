@@ -56,6 +56,15 @@ Ports : **1522** depuis le PC (1521 peut être pris par un Oracle local), **1521
 Chaîne de connexion depuis le PC (SQL Developer…) : `localhost:1522`, service `FREEPDB1`.
 
 > ⚠️ **Toujours attendre `DATABASE IS READY TO USE!`** après `up` ou `start` avant de lancer un script.
+> Cela vaut aussi après chaque redémarrage de Docker Desktop ou du PC. Vérification (PowerShell) :
+> ```powershell
+> docker exec oracle-shop bash -c "echo 'select name, open_mode from v`$pdbs;' | sqlplus -s / as sysdba"
+> ```
+> Il faut voir `FREEPDB1  READ WRITE`. Sinon, les scripts échouent avec ORA-01219 et ne font rien
+> (dans PowerShell, le `$` s'échappe avec l'accent grave `` ` ``, pas avec `\`).
+>
+> Si Docker renvoie `failed to connect to the docker API ... dockerDesktopLinuxEngine` : Docker Desktop
+> n'est pas lancé. Le démarrer et attendre « Engine running ».
 > Sinon : `ORA-01219` / `ORA-01109` (PDB encore en état MOUNTED).
 > Vérification rapide : `docker logs --tail 5 oracle-shop`.
 
