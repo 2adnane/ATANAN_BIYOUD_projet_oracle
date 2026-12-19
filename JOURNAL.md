@@ -1,6 +1,8 @@
 # JOURNAL — Projet Oracle (administration et optimisation)
 
-Binôme : **A = [prénom binôme]** (données, récupération, audit, R1/R3) · **B = Adnane** (environnement, droits, sécurité, mesures, R2)
+Binôme : **A = Salma ATANAN** (données, récupération, audit, R1/R3) · **B = Adnane BIYOUD** (environnement, droits, sécurité, mesures, R2)
+
+Dépôt : `ATANAN_BIYOUD_projet_oracle` · branches `main`, `feature-A`, `feature-B`
 
 Ce fichier est la référence commune. Toute décision, tout index, toute collecte de statistiques et tout usage d'IA y est noté **avec la date**. Il sert directement au rapport.
 
@@ -12,9 +14,9 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 
 | # | Décision | Proposition | Validé |
 |---|---|---|---|
-| D-01 | Version Oracle cible | 26ai (Free) chez les deux. Sinon, SQL compatible 19c : pas de `IF [NOT] EXISTS`, pas de `BOOLEAN` SQL, `FROM DUAL` partout | [ ] |
-| D-02 | Service de connexion | `FREEPDB1` (à adapter si ce n'est pas l'édition Free) | [ ] |
-| D-03 | Machine de référence pour les **mesures finales** | PC de B (Oracle 26ai local). Les deux machines servent au développement, une seule aux chiffres du rapport | [ ] |
+| D-01 | Version Oracle cible | **26ai Free 23.26.4.0 chez les deux**, même image Docker (`database/free:23.26.4.0`). La syntaxe 23ai+ (`IF [NOT] EXISTS`) est donc utilisable | [x] |
+| D-02 | Service de connexion | `FREEPDB1` ; port 1522 côté PC, 1521 dans le conteneur | [x] |
+| D-03 | Machine de référence pour les **mesures finales** | PC de B (conteneur Docker). Chacun mesure ses avant/après sur sa machine ; la non-régression finale, le tableau global et le RTO sont refaits sur le PC de B, Oracle local arrêté | [ ] |
 | D-04 | Index sur `COMMANDES(id_client)` | **Créé dans 01** (clé étrangère utilisée par R1). La référence de R1 l'utilise ; l'essai compare l'index simple au composite `(id_client, date_commande)` | [ ] |
 | D-05 | Index `COMMANDES(date_commande, statut, id_commande)` | Porté par **B** (testé sur R2). A mesure son effet sur R3 en non-régression ; A teste pour R3 une réécriture et, s'il le souhaite, un index couvrant sur LIGNES_COMMANDE | [ ] |
 | D-06 | Compte qui fait la suppression de l'incident (2.3) | Compte de maintenance dédié `ADM_SHOP` (DELETE sur COMMANDES et LIGNES_COMMANDE seulement). C'est ce nom qu'on retrouvera dans l'audit (4.2) | [ ] |
@@ -25,6 +27,11 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 | D-11 | Commandes de test ajoutées après T0 | Purgées avant toute campagne de mesure de performance | [ ] |
 | D-12 | Mots de passe | Jamais dans Git : variables `DEFINE`/`ACCEPT` ou fichier local `secrets.sql` ignoré par Git | [ ] |
 | D-13 | Points de synchronisation | 2 par semaine, 30 min : jours [__] et [__] | [ ] |
+| D-14 | Chemin des fichiers de données | `db_create_file_dest` est vide (pas d'OMF) : chemin complet obligatoire, ex. `DATAFILE '/opt/oracle/oradata/FREE/FREEPDB1/ts_shop01.dbf'` (constaté par `00_verif_droits.sql`, ORA-02236 sinon) | [x] |
+| D-15 | Propriétaire SHOP | Créé en **`NO AUTHENTICATION`** dans `00_env_admin.sql` : aucune connexion possible ; les scripts passent par `/ as sysdba` + `ALTER SESSION SET CURRENT_SCHEMA = SHOP`. Plus besoin de le verrouiller « en dernier » | [ ] |
+| D-16 | Exécution des scripts | Dans le conteneur : `echo exit \| sqlplus -s / as sysdba @script.sql` ; pas d'`EXIT` dans les scripts (enchaînement par `99_master.sql`) ; sorties SPOOL dans `../logs/` | [x] |
+| D-17 | Règles d'écriture SQL*Plus | Jamais de commentaire après le `;` sur la même ligne ; `SET SERVEROUTPUT OFF` avant tout `DISPLAY_CURSOR(NULL, NULL, …)` ; attendre `READY` avant de lancer un script | [x] |
+| D-18 | Méthode de mesure (partie 3) | Banc commun `07_mesures_outils.sql` : `MESURER` (1 chauffe + 5 runs, médiane), `PREPARER_PLAN` + `07p_plan.sql` (ALLSTATS LAST via GATHER_PLAN_STATISTICS), `VERIFIER_EQUIVALENCE`. Un commentaire de requête par version (`/* R1_BASE */`) | [x] |
 
 ---
 
@@ -32,7 +39,7 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 
 | Élément | Nom |
 |---|---|
-| Propriétaire du schéma | `SHOP` (verrouillé en dernière étape du script maître) |
+| Propriétaire du schéma | `SHOP` (`NO AUTHENTICATION`, voir D-15) |
 | Tablespace | `TS_SHOP` (AUTOEXTEND, MAXSIZE 2G) — quota de SHOP : 1G |
 | Rôles | `ROLE_OPERATEUR`, `ROLE_REPORTING` |
 | Comptes de test | `USR_OPERATEUR`, `USR_REPORTING` |
@@ -41,7 +48,9 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 | Répertoire Data Pump | `DP_SHOP` |
 | Schéma intermédiaire de restauration | `SHOP_RESTORE` |
 | Graine aléatoire | `DBMS_RANDOM.SEED(42)` |
-| Table de mesures (B2) | `MESURES` + vue `V_MESURES_MEDIANE` |
+| Table de mesures (B2) | `MESURES` + vue `V_MESURES_MEDIANE` + table `PLAN_COURANT` |
+| Fichier de données du tablespace | `/opt/oracle/oradata/FREE/FREEPDB1/ts_shop01.dbf` (D-14) |
+| Politiques d'audit (A6) | préfixe `POL_` (supprimées par `00_reset.sql`) |
 | Table de suivi de l'incident (A5) | `LOG_INCIDENT` |
 
 ### Convention de nommage des contraintes et index
@@ -159,16 +168,26 @@ Commentaire de repérage des requêtes mesurées : `/* R1_BASE */`, `/* R1_V1 */
 
 | | Machine de A | Machine de B (**référence des mesures**) |
 |---|---|---|
-| Type | VirtualBox | Installation locale |
-| Version (`V$VERSION`) | | Oracle 26ai |
-| CDB/PDB | | |
-| Système hôte / invité | | |
-| RAM allouée / SGA (`SHOW PARAMETER sga`) | | |
-| CPU | | |
-| Client SQL | | |
-| SYSDBA / V$ / AUDIT_ADMIN / DISPLAY_CURSOR | | |
+| Type | Docker dans une VM VirtualBox (Linux) | Docker Desktop sous Windows |
+| Image (tag / ID) | `23.26.4.0` / ID : [__] | `23.26.4.0` / ID `f5a1791bf562` |
+| Version (`V$VERSION`) | | Oracle AI Database 26ai Free 23.26.4.0.0 |
+| CDB/PDB | | CDB `FREE`, PDB `FREEPDB1` (READ WRITE) |
+| Plateforme | | Linux x86 64-bit (conteneur) |
+| Limite mémoire du conteneur | 4 Go | 4 Go |
+| SGA max / cache de données / shared pool | | 1529 Mo / 1104 Mo / 384 Mo |
+| PGA cible | | 512 Mo |
+| `db_block_size` | | 8192 |
+| Mode archivelog / Flashback database | | ARCHIVELOG / NO |
+| `undo_retention` | | 900 s |
+| Options disponibles | | Partitioning, Unified Auditing, Flashback Table/Database, FGAC (VPD), MV rewrite — **pas d'Advanced Security** (ni TDE ni Data Redaction) |
+| Droits | | SYSDBA, V$, AUDIT_ADMIN, ORA12C_VERIFY_FUNCTION, DISPLAY_CURSOR : tous OK (`logs/00_verif_droits.log`) |
+| Comptes ouverts au départ | | PDBADMIN, SYS, SYSRAC, SYSTEM ; aucun mot de passe par défaut |
+| Client SQL | SQL*Plus 23.26 (conteneur) | SQL*Plus 23.26 (conteneur) |
+| Docker / Compose | | [__] / [__] |
 
-Conditions de mesure (à recopier dans le rapport) : cache chaud, 1 exécution de chauffe + 5 mesures, médiane, client [__], machine sans autre charge.
+Conditions de mesure (à recopier dans le rapport) : cache chaud, 1 exécution de chauffe + 5 mesures, médiane, client SQL*Plus dans le conteneur (requêtes exécutées par `MESURER` via DBMS_SQL avec de vraies variables de liaison), machine de référence sans autre base active (services Oracle locaux arrêtés).
+
+Remarque : la base chargée (~100 Mo) tient entièrement dans le cache de données (~1,1 Go) ; les lectures physiques seront quasi nulles en cache chaud, les **lectures logiques** sont donc l'indicateur principal.
 
 ---
 
@@ -201,6 +220,9 @@ Une ligne par modification : index, réécriture, collecte de statistiques, chan
 | Date | Qui | Outil | Pour quoi | Ce qui a été repris / modifié |
 |---|---|---|---|---|
 | 2026-12-18 | B | Claude | Analyse du sujet, relecture de la répartition, modèle de ce journal | Structure du journal, décisions D-01 à D-13 proposées puis validées en binôme |
+| 2026-12-18 | B | Claude | Environnement Docker (`docker-compose.yml`), `.gitignore`, `.gitattributes`, `00_reset.sql`, `00_verif_droits.sql` | Scripts générés, exécutés et corrigés par B (port 1522, chemin de datafile, SERVEROUTPUT) |
+| 2026-12-19 | B | Claude | Banc de mesure `07_mesures_outils.sql`, `07p_plan.sql`, `07t_test_outil.sql` | Conception discutée, scripts testés par B ; correction du relevé de plan après diagnostic |
+| 2026-12-19 | B | Claude | `05a_comptes_pii_injection.sql` §1 (profil, verrouillage, inventaire), `05t_test_comptes.sql`, README | Scripts testés par B (ORA-28000 et ORA-28003 obtenus) |
 
 ---
 
@@ -208,4 +230,6 @@ Une ligne par modification : index, réécriture, collecte de statistiques, chan
 
 | Source | Utilisée pour |
 |---|---|
+| Oracle Container Registry — page `database/free` | Choix de l'image et du tag versionné |
+| Oracle Database 26ai, documentation DBMS_XPLAN / DBMS_SQL / CREATE PROFILE | Outil de mesure, profil de mots de passe |
 | | |
