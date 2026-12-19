@@ -22,6 +22,7 @@ PASSWORD_VERIFY_FUNCTION   ORA12C_VERIFY_FUNCTION
 9 rows selected.
 
 ===== 1.2 Affectation du profil aux comptes de test =====
+Profil affecté à ADM_SHOP
 Profil affecté à USR_REPORTING
 Profil affecté à USR_OPERATEUR
 
@@ -30,10 +31,11 @@ PL/SQL procedure successfully completed.
 
 USERNAME               PROFILE          ACCOUNT_STATUS
 ---------------------- ---------------- --------------------
+ADM_SHOP               PROFIL_APPLI     OPEN
 USR_OPERATEUR          PROFIL_APPLI     OPEN
 USR_REPORTING          PROFIL_APPLI     OPEN
 
-2 rows selected.
+3 rows selected.
 
 ===== 1.3 Démonstration du verrouillage (5 échecs puis ORA-28000) =====
 -- Tentative 1/5 avec un mauvais mot de passe (attendu : ORA-01017)
@@ -116,7 +118,11 @@ Help: https://docs.oracle.com/error-help/db/ora-28003/
 
 ===== 1.5 Propriétaire du schéma SHOP =====
 
-no rows selected
+USERNAME               AUTHENTICATION ACCOUNT_STATUS
+---------------------- -------------- --------------------
+SHOP                   NONE           OPEN
+
+1 row selected.
 
 ===== 1.6 Inventaire : privilèges accordés à PUBLIC sur nos objets =====
 
@@ -130,14 +136,16 @@ PL/SQL procedure successfully completed.
 
 USERNAME               ACCOUNT_STATUS       PROFILE          AUTHENTICATION O
 ---------------------- -------------------- ---------------- -------------- -
+ADM_SHOP               OPEN                 PROFIL_APPLI     PASSWORD       N
 PDBADMIN               OPEN                 DEFAULT          PASSWORD       N
+SHOP                   OPEN                 DEFAULT          NONE           N
 USR_OPERATEUR          OPEN                 PROFIL_APPLI     PASSWORD       N
 USR_REPORTING          OPEN                 PROFIL_APPLI     PASSWORD       N
 SYS                    OPEN                 DEFAULT          PASSWORD       Y
 SYSRAC                 OPEN                 DEFAULT          NONE           Y
 SYSTEM                 OPEN                 DEFAULT          PASSWORD       Y
 
-6 rows selected.
+8 rows selected.
 
 ===== 1.8 Inventaire : comptes avec mot de passe par défaut =====
 
@@ -148,6 +156,148 @@ no rows selected
 no rows selected
 
 ######################################################################
-# SECTION 2 (4.3) — DONNÉES PERSONNELLES : à compléter (schéma SHOP)
-# SECTION 3 (4.4) — INJECTION SQL           : à compléter (schéma SHOP)
+# SECTION 2 (4.3) — DONNÉES PERSONNELLES
 ######################################################################
+===== 2.1 Classification des colonnes de CLIENTS (stockée en commentaires) =====
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+COLUMN_NAME        COMMENTS
+------------------ --------------------------------------------------------------------------------
+ADRESSE            IDENTIFIANTE - exclue du reporting
+DATE_INSCRIPTION   NON SENSIBLE - utile aux analyses
+EMAIL              IDENTIFIANTE - remplacee par un pseudonyme SHA-256 dans V_CLIENTS_ANALYSE
+ID_CLIENT          NON SENSIBLE - identifiant technique
+NOM                IDENTIFIANTE - exclue du reporting
+PRENOM             IDENTIFIANTE - exclue du reporting
+REGION             NON SENSIBLE - utile aux analyses
+TELEPHONE          IDENTIFIANTE - exclue du reporting
+
+8 rows selected.
+
+===== 2.2 Contrôle : aucune colonne identifiante dans V_CLIENTS_ANALYSE (attendu : no rows) =====
+
+no rows selected
+
+-- Colonnes réellement exposées au reporting :
+
+COLUMN_NAME        DATA_TYPE
+------------------ --------------------------------------------------------------------------------------------------------------------------------
+ID_CLIENT          NUMBER
+REGION             VARCHAR2
+DATE_INSCRIPTION   DATE
+EMAIL_PSEUDO       RAW
+
+4 rows selected.
+
+===== 2.3 Contrôle : ROLE_REPORTING n'a aucun droit sur la table CLIENTS (attendu : no rows) =====
+
+no rows selected
+
+-- (Preuve par connexion : logs/03_acces.log, SELECT sur SHOP.CLIENTS -> ORA-00942)
+===== 2.4 TDE et Data Redaction : non utilisés (licence) =====
+
+no rows selected
+
+-- Aucune ligne / FALSE : l'option Advanced Security n'est pas couverte par l'édition Free.
+-- TDE chiffrerait les données au repos (fichiers, sauvegardes, dumps) : un vol de disque
+--   ne révélerait rien, sans changer les requêtes.
+-- Data Redaction masquerait les colonnes à l'affichage selon l'utilisateur (ex. e-mail
+--   partiellement masqué pour le reporting), sans créer de vue.
+-- Ici, la protection repose sur les vues + les droits (aucun accès à la table).
+######################################################################
+# SECTION 3 (4.4) — INJECTION SQL
+######################################################################
+
+Session altered.
+
+===== 3.1 Version VULNÉRABLE : requête construite par concaténation =====
+
+Procedure created.
+
+No errors.
+===== 3.2 Version CORRIGÉE : variable de liaison (SQL statique) =====
+
+Procedure created.
+
+No errors.
+
+Session altered.
+
+===== 3.3 Démonstration côte à côte =====
+Nombre total de clients : 2
+--- 1) Valeur normale : les deux versions donnent le même résultat
+VULN      ->      1 client(s)   [p_nom = Alami]
+CORRIGEE  ->      1 client(s)   [p_nom = Alami]
+--- 2) Attaque OR '1'='1' : la version vulnérable renvoie TOUS les clients
+VULN      ->      2 client(s)   [p_nom = x' OR '1'='1]
+CORRIGEE  ->      0 client(s)   [p_nom = x' OR '1'='1]
+--- 3) Attaque UNION : la version vulnérable fait fuir e-mails et téléphones
+ligne 1 : 1 | sara.alami@example.com | 0600000001 | Tanger
+ligne 2 : 2 | omar.bennani@example.com | 0600000002 | Rabat
+VULN      ->      2 client(s)   [p_nom = x' UNION SELECT id_client, email, telephone, region FROM shop.clients WHERE '1'='1]
+CORRIGEE  ->      0 client(s)   [p_nom = x' UNION SELECT id_client, email, telephone, region FROM shop.clients WHERE '1'='1]
+
+PL/SQL procedure successfully completed.
+
+===== 3.4 Droits : EXECUTE accordé uniquement sur la version corrigée =====
+
+Grant succeeded.
+
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME                                                                                                                       PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+ROLE_OPERATEUR
+RECHERCHER_CLIENTS                                                                                                               EXECUTE
+
+
+1 row selected.
+
+===== 3.5 Test en tant qu'USR_OPERATEUR =====
+-- [AUTORISÉ] version corrigée, attaque neutralisée (attendu : no rows selected)
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+-- [REFUSÉ] version vulnérable (attendu : PLS-00201, la procédure est invisible)
+BEGIN shop.rechercher_clients_vuln(q'[x' OR '1'='1]', :rc); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'SHOP.RECHERCHER_CLIENTS_VULN' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+
+-- Retour en SYSDBA
+
+Session altered.
+
