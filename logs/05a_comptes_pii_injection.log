@@ -1,0 +1,153 @@
+######################################################################
+# SECTION 1 (4.1) — COMPTES ET MOTS DE PASSE
+######################################################################
+===== 1.1 Profil PROFIL_APPLI =====
+Profil PROFIL_APPLI créé.
+
+PL/SQL procedure successfully completed.
+
+
+RESOURCE_NAME              LIMIT
+-------------------------- --------------------------
+FAILED_LOGIN_ATTEMPTS      5
+INACTIVE_ACCOUNT_TIME      90
+PASSWORD_GRACE_TIME        7
+PASSWORD_LIFE_TIME         90
+PASSWORD_LOCK_TIME         .0416
+PASSWORD_REUSE_MAX         5
+PASSWORD_REUSE_TIME        365
+PASSWORD_ROLLOVER_TIME     DEFAULT
+PASSWORD_VERIFY_FUNCTION   ORA12C_VERIFY_FUNCTION
+
+9 rows selected.
+
+===== 1.2 Affectation du profil aux comptes de test =====
+Profil affecté à USR_REPORTING
+Profil affecté à USR_OPERATEUR
+
+PL/SQL procedure successfully completed.
+
+
+USERNAME               PROFILE          ACCOUNT_STATUS
+---------------------- ---------------- --------------------
+USR_OPERATEUR          PROFIL_APPLI     OPEN
+USR_REPORTING          PROFIL_APPLI     OPEN
+
+2 rows selected.
+
+===== 1.3 Démonstration du verrouillage (5 échecs puis ORA-28000) =====
+-- Tentative 1/5 avec un mauvais mot de passe (attendu : ORA-01017)
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+Warning: You are no longer connected to ORACLE.
+-- Tentative 2/5 (attendu : ORA-01017)
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+-- Tentative 3/5 (attendu : ORA-01017)
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+-- Tentative 4/5 (attendu : ORA-01017)
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+-- Tentative 5/5 (attendu : ORA-01017, le compte se verrouille)
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+-- Tentative 6 avec le BON mot de passe (attendu : ORA-28000, compte verrouillé)
+ERROR:
+ORA-28000: The account is locked; login denied.
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+
+
+-- Retour en SYSDBA pour constater l'état du compte
+
+Session altered.
+
+
+USERNAME               ACCOUNT_STATUS       LOCK_DATE
+---------------------- -------------------- ------------------
+USR_OPERATEUR          LOCKED(TIMED)        19-DEC-26
+
+1 row selected.
+
+-- Déverrouillage (pour que le script soit relançable et la suite utilisable)
+
+User altered.
+
+
+USERNAME               ACCOUNT_STATUS
+---------------------- --------------------
+USR_OPERATEUR          OPEN
+
+1 row selected.
+
+===== 1.4 Complexité : un mot de passe faible est refusé =====
+-- Attendu : ORA-28003 (échec de la vérification) + ORA-20000 (raison)
+ALTER USER usr_reporting IDENTIFIED BY "abc"
+*
+ERROR at line 1:
+ORA-28003: The password chosen did not meet the required complexity rules set by your organization.
+ORA-20000: password length less than 8 characters
+Help: https://docs.oracle.com/error-help/db/ora-28003/
+
+
+-- Attendu : refusé aussi (pas de chiffre)
+ALTER USER usr_reporting IDENTIFIED BY "motdepasselong"
+*
+ERROR at line 1:
+ORA-28003: The password chosen did not meet the required complexity rules set by your organization.
+ORA-20000: password must contain 1 or more digits
+Help: https://docs.oracle.com/error-help/db/ora-28003/
+
+
+===== 1.5 Propriétaire du schéma SHOP =====
+
+no rows selected
+
+===== 1.6 Inventaire : privilèges accordés à PUBLIC sur nos objets =====
+
+no rows selected
+
+-- Correction : révocation de tout privilège PUBLIC sur les objets de SHOP
+
+PL/SQL procedure successfully completed.
+
+===== 1.7 Inventaire : comptes ouverts de la PDB =====
+
+USERNAME               ACCOUNT_STATUS       PROFILE          AUTHENTICATION O
+---------------------- -------------------- ---------------- -------------- -
+PDBADMIN               OPEN                 DEFAULT          PASSWORD       N
+USR_OPERATEUR          OPEN                 PROFIL_APPLI     PASSWORD       N
+USR_REPORTING          OPEN                 PROFIL_APPLI     PASSWORD       N
+SYS                    OPEN                 DEFAULT          PASSWORD       Y
+SYSRAC                 OPEN                 DEFAULT          NONE           Y
+SYSTEM                 OPEN                 DEFAULT          PASSWORD       Y
+
+6 rows selected.
+
+===== 1.8 Inventaire : comptes avec mot de passe par défaut =====
+
+no rows selected
+
+===== 1.9 Inventaire : privilèges système accordés à PUBLIC =====
+
+no rows selected
+
+######################################################################
+# SECTION 2 (4.3) — DONNÉES PERSONNELLES : à compléter (schéma SHOP)
+# SECTION 3 (4.4) — INJECTION SQL           : à compléter (schéma SHOP)
+######################################################################

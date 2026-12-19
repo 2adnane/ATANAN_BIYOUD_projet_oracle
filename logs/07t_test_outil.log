@@ -1,0 +1,152 @@
+===== 0. Schéma jetable TEST_MESURE =====
+=== Privilèges de lecture des statistiques pour TEST_MESURE (minimum nécessaire) ===
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Session altered.
+
+=== Table MESURES ===
+
+Table created.
+
+=== Vue V_MESURES_MEDIANE (hors chauffe) ===
+
+View created.
+
+=== Procédure MESURER ===
+
+Procedure created.
+
+No errors.
+=== Procédure VERIFIER_EQUIVALENCE ===
+
+Procedure created.
+
+No errors.
+=== Table PLAN_COURANT et procédure PREPARER_PLAN ===
+
+Table created.
+
+
+Procedure created.
+
+No errors.
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+=== 07_mesures_outils installé dans TEST_MESURE ===
+===== 1. Données de test (copie de DBA_OBJECTS) et statistiques =====
+
+NB_LIGNES_T_TEST
+----------------
+           72876
+
+
+
+===== 2. Référence (BASE) : pas d'index sur object_id =====
+TEST / BASE [id_client=73602] : médiane 2.396 ms, 715 lectures logiques, 1 lignes
+Plan prêt : sql_id=fq0950p41hjcq, child=0  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+SQL_ID  fq0950p41hjcq, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* TEST_BASE */ object_id, owner,
+object_name FROM t_test WHERE object_id = :id_client
+
+Plan hash value: 2796558804
+
+--------------------------------------------------------------------------------------
+| Id  | Operation         | Name   | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |        |      1 |        |      1 |00:00:00.01 |     715 |
+|*  1 |  TABLE ACCESS FULL| T_TEST |      1 |      1 |      1 |00:00:00.01 |     715 |
+--------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("OBJECT_ID"=:ID_CLIENT)
+
+===== 3. UNE modification : index sur object_id =====
+
+Index created.
+
+===== 4. Mesure après modification (V1_INDEX) =====
+TEST / V1_INDEX [id_client=73602] : médiane .063 ms, 4 lectures logiques, 1 lignes
+
+PL/SQL procedure successfully completed.
+
+Plan prêt : sql_id=6q6yfy9v7c8vd, child=0  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  6q6yfy9v7c8vd, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* TEST_V1 */ object_id, owner,
+object_name FROM t_test WHERE object_id = :id_client
+
+Plan hash value: 3598635752
+
+--------------------------------------------------------------------------------------------------------------
+| Id  | Operation                           | Name         | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                    |              |      1 |        |      1 |00:00:00.01 |       4 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| T_TEST       |      1 |      1 |      1 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN                  | IX_T_TEST_ID |      1 |      1 |      1 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("OBJECT_ID"=:ID_CLIENT)
+
+===== 5. Équivalence des résultats (deux MINUS croisés) =====
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+===== 6. Tableau comparatif (médianes, chauffe exclue) =====
+
+REQUETE  VERSION    PARAMETRES          NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS LECTURES_LOGIQUES LECTURES_PHYSIQUES_MAX     LIGNES
+-------- ---------- ---------------- ---------- --------------- ------------ ------------ ----------------- ---------------------- ----------
+TEST     BASE       id_client=73602           5           2.396        2.173        2.649               715                      0          1
+TEST     V1_INDEX   id_client=73602           5            .063         .043         .123                 4                      0          1
+
+2 rows selected.
+
+===== 7. Détail des exécutions (la chauffe est le run 0) =====
+
+VERSION    NUMERO_RUN C   TEMPS_MS BUFFER_GETS PHYSICAL_READS     LIGNES
+---------- ---------- - ---------- ----------- -------------- ----------
+BASE                0 O      4.037         733              0          1
+BASE                1 N      2.173         715              0          1
+BASE                2 N      2.649         715              0          1
+BASE                3 N      2.396         715              0          1
+BASE                4 N      2.338         715              0          1
+BASE                5 N       2.48         715              0          1
+V1_INDEX            0 O      1.121           4              1          1
+V1_INDEX            1 N       .063           4              0          1
+V1_INDEX            2 N       .123           4              0          1
+V1_INDEX            3 N       .046           4              0          1
+V1_INDEX            4 N       .043           4              0          1
+V1_INDEX            5 N       .084           4              0          1
+
+12 rows selected.
+
+===== 8. Nettoyage =====
+
+User dropped.
+
+Schéma TEST_MESURE supprimé.
