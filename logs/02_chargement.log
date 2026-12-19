@@ -1,0 +1,259 @@
+
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.01
+Volumes : clients=     20000 produits=      5000 commandes=    200000 gros_clients=       200 produits_populaires=      1000
+===== 0. Remise a vide (enfants d'abord) =====
+
+643662 lignes supprimées.
+
+Ecoulé : 00 :00 :33.81
+
+200000 lignes supprimées.
+
+Ecoulé : 00 :00 :12.23
+
+5000 lignes supprimées.
+
+Ecoulé : 00 :00 :00.55
+
+20000 lignes supprimées.
+
+Ecoulé : 00 :00 :01.43
+
+30 lignes supprimées.
+
+Ecoulé : 00 :00 :00.02
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.02
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.02
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.01
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.01
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.01
+===== 1. Categories =====
+
+Procédure PL/SQL terminée avec succès.
+
+Ecoulé : 00 :00 :00.01
+
+30 lignes créées.
+
+Ecoulé : 00 :00 :00.02
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.00
+===== 2. Produits =====
+
+Procédure PL/SQL terminée avec succès.
+
+Ecoulé : 00 :00 :00.01
+
+5000 lignes créées.
+
+Ecoulé : 00 :00 :00.29
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.01
+===== 3. Clients =====
+
+Procédure PL/SQL terminée avec succès.
+
+Ecoulé : 00 :00 :00.00
+
+20000 lignes créées.
+
+Ecoulé : 00 :00 :09.82
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.00
+===== 4. Saisonnalite : poids par mois (24 mois) =====
+
+Table créée.
+
+Ecoulé : 00 :00 :00.09
+
+MOIS         POIDS       PART                                                                                                                                                                           
+------- ---------- ----------                                                                                                                                                                           
+2024-01        1,6      ,0516                                                                                                                                                                           
+2024-02          1      ,0322                                                                                                                                                                           
+2024-03         ,8      ,0258                                                                                                                                                                           
+2024-04         ,8      ,0258                                                                                                                                                                           
+2024-05         ,9       ,029                                                                                                                                                                           
+2024-06          1      ,0322                                                                                                                                                                           
+2024-07        1,7      ,0548                                                                                                                                                                           
+2024-08         ,9       ,029                                                                                                                                                                           
+2024-09         ,9       ,029                                                                                                                                                                           
+2024-10         ,9       ,029                                                                                                                                                                           
+2024-11        1,6      ,0516                                                                                                                                                                           
+2024-12          2      ,0645                                                                                                                                                                           
+2025-01       1,92      ,0619                                                                                                                                                                           
+2025-02        1,2      ,0387                                                                                                                                                                           
+2025-03        ,96      ,0309                                                                                                                                                                           
+2025-04        ,96      ,0309                                                                                                                                                                           
+2025-05       1,08      ,0348                                                                                                                                                                           
+2025-06        1,2      ,0387                                                                                                                                                                           
+2025-07       2,04      ,0658                                                                                                                                                                           
+2025-08       1,08      ,0348                                                                                                                                                                           
+2025-09       1,08      ,0348                                                                                                                                                                           
+2025-10       1,08      ,0348                                                                                                                                                                           
+2025-11       1,92      ,0619                                                                                                                                                                           
+2025-12        2,4      ,0774                                                                                                                                                                           
+
+24 lignes sélectionnées.
+
+Ecoulé : 00 :00 :00.02
+===== 5. Commandes : tirages aleatoires (table de travail) =====
+
+Procédure PL/SQL terminée avec succès.
+
+Ecoulé : 00 :00 :00.00
+
+Table créée.
+
+Ecoulé : 00 :00 :13.82
+===== 6. Commandes : insertion (id croissant avec la date) =====
+
+200000 lignes créées.
+
+Ecoulé : 00 :00 :12.24
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.02
+===== 7. Lignes : tirage par commande (deterministe : ORA_HASH, graine 42) =====
+
+Table créée.
+
+Ecoulé : 00 :00 :00.56
+===== 8. Lignes : produits candidats (80 pct sur les 20 pct populaires) =====
+
+Table créée.
+
+Ecoulé : 00 :00 :38.85
+===== 9. Lignes : dedoublonnage + prix historique (85 a 105 pct du prix courant) =====
+
+643662 lignes créées.
+
+Ecoulé : 00 :00 :27.26
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.06
+===== 10. Nettoyage des tables de travail =====
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.18
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.09
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.11
+
+Table supprimée.
+
+Ecoulé : 00 :00 :00.07
+===== 11. Identites : repartir apres le plus grand id charge =====
+
+Table modifiée.
+
+Ecoulé : 00 :00 :00.04
+
+Table modifiée.
+
+Ecoulé : 00 :00 :00.04
+
+Table modifiée.
+
+Ecoulé : 00 :00 :00.03
+
+Table modifiée.
+
+Ecoulé : 00 :00 :00.04
+===== 12. Statistiques de l'optimiseur =====
+
+Procédure PL/SQL terminée avec succès.
+
+Ecoulé : 00 :00 :04.18
+===== 13. Controles =====
+
+TBL                     NB                                                                                                                                                                              
+--------------- ----------                                                                                                                                                                              
+CATEGORIES              30                                                                                                                                                                              
+CLIENTS              20000                                                                                                                                                                              
+PRODUITS              5000                                                                                                                                                                              
+COMMANDES           200000                                                                                                                                                                              
+LIGNES_COMMANDE     643662                                                                                                                                                                              
+
+5 lignes sélectionnées.
+
+Ecoulé : 00 :00 :00.08
+
+STATUT               NB        PCT                                                                                                                                                                      
+------------ ---------- ----------                                                                                                                                                                      
+LIVREE           180856       90,4                                                                                                                                                                      
+ANNULEE            9884        4,9                                                                                                                                                                      
+EXPEDIEE           5478        2,7                                                                                                                                                                      
+PAYEE              2816        1,4                                                                                                                                                                      
+EN_ATTENTE          966         ,5                                                                                                                                                                      
+
+5 lignes sélectionnées.
+
+Ecoulé : 00 :00 :00.04
+
+PREMIERE DERNIERE                                                                                                                                                                                       
+-------- --------                                                                                                                                                                                       
+01/01/24 31/12/25                                                                                                                                                                                       
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.03
+
+LIGNES_PAR_COMMANDE                                                                                                                                                                                     
+-------------------                                                                                                                                                                                     
+               3,22                                                                                                                                                                                     
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.07
+
+CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL                                                                                                                                                               
+------------------ ----------------------                                                                                                                                                               
+            643662              357273211                                                                                                                                                               
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.22
+-- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
+
+CS_CLIENTS CS_PRODUITS CS_COMMANDES  CS_LIGNES                                                                                                                                                          
+---------- ----------- ------------ ----------                                                                                                                                                          
+4,2800E+13  1,0784E+13   4,2912E+14 1,3824E+15                                                                                                                                                          
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :01.56
+SQL> exit
