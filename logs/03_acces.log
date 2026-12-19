@@ -143,16 +143,16 @@ ROLE_OPERATEUR   COMMANDES                STATUT         UPDATE
 ===== 5.1 USR_OPERATEUR =====
 -- [AUTORISÉ] consulter les clients et les produits
 
-NB_CLIENTS
-----------
-     20000
+  NB_CLIENTS
+------------
+       20000
 
 1 row selected.
 
 
-NB_PRODUITS
------------
-       5000
+ NB_PRODUITS
+------------
+        5000
 
 1 row selected.
 
@@ -229,11 +229,11 @@ NB_COMMANDES
 1 row selected.
 
 
- ID_CLIENT REGION                                   EMAIL_PSEUDO
----------- ---------------------------------------- ----------------------------------------------------------------
-         1 Souss-Massa                              022B50EF25C52BA402AB7E2482009E379F2B26FBE2919E0D4E3E62A2AE069C0D
-         2 Dakhla                                   7D60CA623399EDA4D46FC0F2C732636079C57DB5B3AC9DA60F12F7C66A9BA268
-         3 Marrakech-Safi                           4C3910C4C7A1B4C5B184A18C5A2F8256717F46492543F71A408076523AC8D4A4
+   ID_CLIENT REGION                                   EMAIL_PSEUDO
+------------ ---------------------------------------- ----------------------------------------------------------------
+          75 Souss-Massa                              5FA0D5BC373FBEB38CD28F6599D4EDF62391592B5393C7535ABFA4F307628455
+          76 Oriental                                 B1296B68EA8B33FFF07ADE4D9CE75DA8FF5D108872D1D05475F444A4562B435E
+          77 Beni Mellal-Khenifra                     46C131654DF228D5BD12697BB3C4BE59F50D92FBE68FA9C20E99738871541706
 
 3 rows selected.
 

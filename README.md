@@ -95,16 +95,16 @@ docker exec -it oracle-shop bash -c "cd /projet/scripts && echo exit | sqlplus -
 |---|---|---|---|
 | `00_reset.sql` | Supprime tous les objets du projet (base vide) | B | ✅ |
 | `00_verif_droits.sql` | Inventaire : version, CDB/PDB, SGA, options, droits disponibles | B | ✅ |
-| `00_env_admin.sql` | Tablespace `TS_SHOP`, propriétaire `SHOP`, quota | A | ⏳ |
-| `01_schema.sql` / `01b_tests_contraintes.sql` | Tables, contraintes, index de clés étrangères / tests négatifs | A | ⏳ |
-| `02_chargement.sql` / `02b_verif_distributions.sql` | Génération reproductible (graine 42) / vérification des distributions | A | ⏳ |
-| `03_acces.sql` | Rôles, vues de reporting, comptes de test, tests autorisé/refusé | B | ⏳ |
+| `00_env_admin.sql` | Tablespace `TS_SHOP`, propriétaire `SHOP`, quota | A | ✅ |
+| `01_schema.sql` / `01b_tests_contraintes.sql` | Tables, contraintes, index de clés étrangères / tests négatifs | A | ✅ |
+| `02_chargement.sql` / `02b_verif_distributions.sql` | Génération reproductible (graine 42) / vérification des distributions | A | ✅ |
+| `03_acces.sql` | Rôles, vues de reporting, comptes de test, tests autorisé/refusé | B | ✅ |
 | `04_recuperation.sql` | Scénario T0/T1, Data Pump, contrôles, Flashback | A | ⏳ |
-| `05_securite.sql` → `05a_…`, `05b_audit.sql` | Profil, PUBLIC, données personnelles, injection (B) / audit (A) | B / A | 🟡 05a §1 fait |
-| `06a_optim_R1_R3.sql` / `06b_optim_R2_index.sql` | Plans, essais, comparaisons, coût d'index | A / B | ⏳ |
+| `05a_comptes_pii_injection.sql`, `05b_audit.sql` | Profil, PUBLIC, données personnelles, injection (B) / audit (A) | B / A | ✅ 05a · ⏳ 05b |
+| `06a_optim_R1_R3.sql` / `06b_optim_R2_index.sql` | Plans, essais, comparaisons, coût d'index | A / B | ⏳ 06a · ✅ 06b |
 | `07_mesures_outils.sql SHOP` | Banc de mesure commun | B | ✅ |
 | `08_espace.sql` | Espace par table et index (`USER_SEGMENTS`) | A | ⏳ |
-| `99_master.sql` | Enchaîne tout dans l'ordre depuis une base vide | B | ⏳ |
+| `99_master.sql 100` (+ `99m_etape.sql`) | Reconstruit tout depuis zéro (reset inclus), chronomètre chaque étape, contrôles finaux C1 à C7 → `logs/99_master.log` | B | ✅ (160 à 210 s) |
 
 Durée approximative du chargement complet : **à mesurer** (`02_chargement.sql`).
 

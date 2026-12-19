@@ -1,6 +1,6 @@
 
-                                                                                                                                                                                                        
-                                                                                                                                                                                                        
+
+
 
 1 row selected.
 
@@ -14,7 +14,7 @@ Elapsed: 00:00:00.01
 
 0 rows deleted.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.04
 
 0 rows deleted.
 
@@ -22,11 +22,11 @@ Elapsed: 00:00:00.02
 
 0 rows deleted.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.02
 
 0 rows deleted.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.03
 
 Commit complete.
 
@@ -42,20 +42,20 @@ Elapsed: 00:00:00.01
 
 Table dropped.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.02
 
 Table dropped.
 
-Elapsed: 00:00:00.00
+Elapsed: 00:00:00.01
 ===== 1. Categories =====
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:00.00
+Elapsed: 00:00:00.01
 
 30 rows created.
 
-Elapsed: 00:00:00.04
+Elapsed: 00:00:00.03
 
 Commit complete.
 
@@ -64,64 +64,64 @@ Elapsed: 00:00:00.00
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.00
 
 5000 rows created.
 
-Elapsed: 00:00:00.24
+Elapsed: 00:00:00.34
 
 Commit complete.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.02
 ===== 3. Clients =====
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:00.00
+Elapsed: 00:00:00.01
 
 20000 rows created.
 
-Elapsed: 00:00:04.66
+Elapsed: 00:00:02.67
 
 Commit complete.
 
-Elapsed: 00:00:00.03
+Elapsed: 00:00:00.01
 ===== 4. Saisonnalite : poids par mois (24 mois) =====
 
 Table created.
 
-Elapsed: 00:00:00.22
+Elapsed: 00:00:00.09
 
-MOIS         POIDS       PART                                                                                                                                                                           
-------- ---------- ----------                                                                                                                                                                           
-2024-01        1.6      .0516                                                                                                                                                                           
-2024-02          1      .0322                                                                                                                                                                           
-2024-03         .8      .0258                                                                                                                                                                           
-2024-04         .8      .0258                                                                                                                                                                           
-2024-05         .9       .029                                                                                                                                                                           
-2024-06          1      .0322                                                                                                                                                                           
-2024-07        1.7      .0548                                                                                                                                                                           
-2024-08         .9       .029                                                                                                                                                                           
-2024-09         .9       .029                                                                                                                                                                           
-2024-10         .9       .029                                                                                                                                                                           
-2024-11        1.6      .0516                                                                                                                                                                           
-2024-12          2      .0645                                                                                                                                                                           
-2025-01       1.92      .0619                                                                                                                                                                           
-2025-02        1.2      .0387                                                                                                                                                                           
-2025-03        .96      .0309                                                                                                                                                                           
-2025-04        .96      .0309                                                                                                                                                                           
-2025-05       1.08      .0348                                                                                                                                                                           
-2025-06        1.2      .0387                                                                                                                                                                           
-2025-07       2.04      .0658                                                                                                                                                                           
-2025-08       1.08      .0348                                                                                                                                                                           
-2025-09       1.08      .0348                                                                                                                                                                           
-2025-10       1.08      .0348                                                                                                                                                                           
-2025-11       1.92      .0619                                                                                                                                                                           
-2025-12        2.4      .0774                                                                                                                                                                           
+MOIS         POIDS       PART
+------- ---------- ----------
+2024-01        1.6      .0516
+2024-02          1      .0322
+2024-03         .8      .0258
+2024-04         .8      .0258
+2024-05         .9       .029
+2024-06          1      .0322
+2024-07        1.7      .0548
+2024-08         .9       .029
+2024-09         .9       .029
+2024-10         .9       .029
+2024-11        1.6      .0516
+2024-12          2      .0645
+2025-01       1.92      .0619
+2025-02        1.2      .0387
+2025-03        .96      .0309
+2025-04        .96      .0309
+2025-05       1.08      .0348
+2025-06        1.2      .0387
+2025-07       2.04      .0658
+2025-08       1.08      .0348
+2025-09       1.08      .0348
+2025-10       1.08      .0348
+2025-11       1.92      .0619
+2025-12        2.4      .0774
 
 24 rows selected.
 
-Elapsed: 00:00:00.04
+Elapsed: 00:00:00.03
 ===== 5. Commandes : tirages aleatoires (table de travail) =====
 
 PL/SQL procedure successfully completed.
@@ -130,12 +130,12 @@ Elapsed: 00:00:00.00
 
 Table created.
 
-Elapsed: 00:00:17.18
+Elapsed: 00:00:09.94
 ===== 6. Commandes : insertion (id croissant avec la date) =====
 
 200000 rows created.
 
-Elapsed: 00:00:10.87
+Elapsed: 00:00:14.76
 
 Commit complete.
 
@@ -144,51 +144,51 @@ Elapsed: 00:00:00.01
 
 Table created.
 
-Elapsed: 00:00:00.93
+Elapsed: 00:00:00.75
 ===== 8. Lignes : produits candidats (80 pct sur les 20 pct populaires) =====
 
 Table created.
 
-Elapsed: 00:00:36.84
+Elapsed: 00:00:35.59
 ===== 9. Lignes : dedoublonnage + prix historique (85 a 105 pct du prix courant) =====
 
 643662 rows created.
 
-Elapsed: 00:01:06.56
+Elapsed: 00:01:07.71
 
 Commit complete.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.01
 ===== 10. Nettoyage des tables de travail =====
 
 Table dropped.
 
-Elapsed: 00:00:36.36
+Elapsed: 00:00:00.75
 
 Table dropped.
 
-Elapsed: 00:00:00.18
+Elapsed: 00:00:00.22
 
 Table dropped.
 
-Elapsed: 00:00:00.10
+Elapsed: 00:00:00.14
 
 Table dropped.
 
-Elapsed: 00:00:00.05
+Elapsed: 00:00:00.07
 ===== 11. Identites : repartir apres le plus grand id charge =====
 
 Table altered.
 
-Elapsed: 00:00:00.07
-
-Table altered.
-
-Elapsed: 00:00:00.08
+Elapsed: 00:00:00.06
 
 Table altered.
 
 Elapsed: 00:00:00.04
+
+Table altered.
+
+Elapsed: 00:00:00.05
 
 Table altered.
 
@@ -197,62 +197,62 @@ Elapsed: 00:00:00.04
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:09.43
+Elapsed: 00:00:05.17
 ===== 13. Controles =====
 
-TBL                     NB                                                                                                                                                                              
---------------- ----------                                                                                                                                                                              
-CATEGORIES              30                                                                                                                                                                              
-CLIENTS              20000                                                                                                                                                                              
-PRODUITS              5000                                                                                                                                                                              
-COMMANDES           200000                                                                                                                                                                              
-LIGNES_COMMANDE     643662                                                                                                                                                                              
+TBL                     NB
+--------------- ----------
+CATEGORIES              30
+CLIENTS              20000
+PRODUITS              5000
+COMMANDES           200000
+LIGNES_COMMANDE     643662
 
 5 rows selected.
-
-Elapsed: 00:00:00.07
-
-STATUT               NB        PCT                                                                                                                                                                      
------------- ---------- ----------                                                                                                                                                                      
-LIVREE           180856       90.4                                                                                                                                                                      
-ANNULEE            9884        4.9                                                                                                                                                                      
-EXPEDIEE           5478        2.7                                                                                                                                                                      
-PAYEE              2816        1.4                                                                                                                                                                      
-EN_ATTENTE          966         .5                                                                                                                                                                      
-
-5 rows selected.
-
-Elapsed: 00:00:00.04
-
-PREMIERE           DERNIERE                                                                                                                                                                             
------------------- ------------------                                                                                                                                                                   
-01-JAN-24          31-DEC-25                                                                                                                                                                            
-
-1 row selected.
-
-Elapsed: 00:00:00.02
-
-LIGNES_PAR_COMMANDE                                                                                                                                                                                     
--------------------                                                                                                                                                                                     
-               3.22                                                                                                                                                                                     
-
-1 row selected.
 
 Elapsed: 00:00:00.06
 
-CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL                                                                                                                                                               
------------------- ----------------------                                                                                                                                                               
-            643662              357273211                                                                                                                                                               
+STATUT               NB        PCT
+------------ ---------- ----------
+LIVREE           180856       90.4
+ANNULEE            9884        4.9
+EXPEDIEE           5478        2.7
+PAYEE              2816        1.4
+EN_ATTENTE          966         .5
+
+5 rows selected.
+
+Elapsed: 00:00:00.03
+
+PREMIERE           DERNIERE
+------------------ ------------------
+01-JAN-24          31-DEC-25
+
+1 row selected.
+
+Elapsed: 00:00:00.03
+
+LIGNES_PAR_COMMANDE
+-------------------
+               3.22
 
 1 row selected.
 
 Elapsed: 00:00:00.08
--- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
 
-           CS_CLIENTS           CS_PRODUITS          CS_COMMANDES             CS_LIGNES                                                                                                                 
---------------------- --------------------- --------------------- ---------------------                                                                                                                 
-       42799986830948        10690901386301       429123812069304      1381898684392104                                                                                                                 
+CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL
+------------------ ----------------------
+            643662              357273211
 
 1 row selected.
 
-Elapsed: 00:00:01.44
+Elapsed: 00:00:00.13
+-- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
+
+           CS_CLIENTS           CS_PRODUITS          CS_COMMANDES             CS_LIGNES
+--------------------- --------------------- --------------------- ---------------------
+       42799986830948        10690901386301       429123812069304      1381898684392104
+
+1 row selected.
+
+Elapsed: 00:00:01.58

@@ -255,9 +255,9 @@ CORRIGEE  ->   1649 client(s)   [p_nom = Benali]
 VULN      ->  20000 client(s)   [p_nom = x' OR '1'='1]
 CORRIGEE  ->      0 client(s)   [p_nom = x' OR '1'='1]
 --- 3) Attaque UNION : la version vulnérable fait fuir e-mails et téléphones
-ligne 1 : 11 | client000011@exemple.ma | 0633053597 | Draa-Tafilalet
-ligne 2 : 30 | client000030@exemple.ma | 0610025307 | Fes-Meknes
-ligne 3 : 32 | client000032@exemple.ma | 0681183771 | Oriental
+ligne 1 : 88 | client000088@exemple.ma | 0629614158 | Laayoune
+ligne 2 : 98 | client000098@exemple.ma | 0632943307 | Draa-Tafilalet
+ligne 3 : 106 | client000106@exemple.ma | 0675219084 | Laayoune
 VULN      ->  20000 client(s)   [p_nom = x' UNION SELECT id_client, email, telephone, region FROM shop.clients WHERE '1'='1]
 CORRIGEE  ->      0 client(s)   [p_nom = x' UNION SELECT id_client, email, telephone, region FROM shop.clients WHERE '1'='1]
 
@@ -268,13 +268,9 @@ PL/SQL procedure successfully completed.
 Grant succeeded.
 
 
-GRANTEE
---------------------------------------------------------------------------------------------------------------------------------
-TABLE_NAME                                                                                                                       PRIVILEGE
--------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
-ROLE_OPERATEUR
-RECHERCHER_CLIENTS                                                                                                               EXECUTE
-
+GRANTEE          TABLE_NAME               PRIVILEGE
+---------------- ------------------------ ------------------------
+ROLE_OPERATEUR   RECHERCHER_CLIENTS       EXECUTE
 
 1 row selected.
 

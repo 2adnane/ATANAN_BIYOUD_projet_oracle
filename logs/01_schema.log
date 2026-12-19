@@ -1,127 +1,93 @@
 
-PL/SQL procedure successfully completed.
+TABLE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+CATEGORIES
+CLIENTS
+COMMANDES
+LIGNES_COMMANDE
+PRODUITS
+
+TABLE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+CONSTRAINT_NAME                                                                                                                  C STATUS   VALIDATED
+-------------------------------------------------------------------------------------------------------------------------------- - -------- -------------
+CATEGORIES
+PK_CATEGORIES                                                                                                                    P ENABLED  VALIDATED
+
+CATEGORIES
+UQ_CATEGORIES_LIBELLE                                                                                                            U ENABLED  VALIDATED
+
+CLIENTS
+PK_CLIENTS                                                                                                                       P ENABLED  VALIDATED
+
+CLIENTS
+UQ_CLIENTS_EMAIL                                                                                                                 U ENABLED  VALIDATED
+
+COMMANDES
+CK_COMMANDES_STATUT                                                                                                              C ENABLED  VALIDATED
+
+COMMANDES
+PK_COMMANDES                                                                                                                     P ENABLED  VALIDATED
+
+COMMANDES
+FK_COMMANDES_CLIENT                                                                                                              R ENABLED  VALIDATED
+
+LIGNES_COMMANDE
+CK_LIGNES_PRIX                                                                                                                   C ENABLED  VALIDATED
+
+LIGNES_COMMANDE
+CK_LIGNES_QUANTITE                                                                                                               C ENABLED  VALIDATED
+
+LIGNES_COMMANDE
+PK_LIGNES                                                                                                                        P ENABLED  VALIDATED
+
+LIGNES_COMMANDE
+FK_LIGNES_COMMANDE                                                                                                               R ENABLED  VALIDATED
+
+LIGNES_COMMANDE
+FK_LIGNES_PRODUIT                                                                                                                R ENABLED  VALIDATED
+
+PRODUITS
+CK_PRODUITS_PRIX                                                                                                                 C ENABLED  VALIDATED
+
+PRODUITS
+PK_PRODUITS                                                                                                                      P ENABLED  VALIDATED
+
+PRODUITS
+FK_PRODUITS_CATEGORIE                                                                                                            R ENABLED  VALIDATED
 
 
-Table created.
+TABLE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+INDEX_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+CATEGORIES
+PK_CATEGORIES
 
+CATEGORIES
+UQ_CATEGORIES_LIBELLE
 
-Table created.
+CLIENTS
+PK_CLIENTS
 
+CLIENTS
+UQ_CLIENTS_EMAIL
 
-Table created.
+COMMANDES
+IX_COMMANDES_CLIENT
 
+COMMANDES
+PK_COMMANDES
 
-Table created.
+LIGNES_COMMANDE
+IX_LIGNES_PRODUIT
 
+LIGNES_COMMANDE
+PK_LIGNES
 
-Table created.
+PRODUITS
+IX_PRODUITS_CATEGORIE
 
-
-Index created.
-
-
-Index created.
-
-
-Index created.
-
-
-TABLE_NAME                                                                                                                                                                                              
---------------------------------------------------------------------------------------------------------------------------------                                                                        
-CATEGORIES                                                                                                                                                                                              
-CLIENTS                                                                                                                                                                                                 
-COMMANDES                                                                                                                                                                                               
-LIGNES_COMMANDE                                                                                                                                                                                         
-PRODUITS                                                                                                                                                                                                
-
-
-TABLE_NAME                                                                                                                                                                                              
---------------------------------------------------------------------------------------------------------------------------------                                                                        
-CONSTRAINT_NAME                                                                                                                  C STATUS   VALIDATED                                                   
--------------------------------------------------------------------------------------------------------------------------------- - -------- -------------                                               
-CATEGORIES                                                                                                                                                                                              
-PK_CATEGORIES                                                                                                                    P ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-CATEGORIES                                                                                                                                                                                              
-UQ_CATEGORIES_LIBELLE                                                                                                            U ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-CLIENTS                                                                                                                                                                                                 
-PK_CLIENTS                                                                                                                       P ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-CLIENTS                                                                                                                                                                                                 
-UQ_CLIENTS_EMAIL                                                                                                                 U ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-COMMANDES                                                                                                                                                                                               
-CK_COMMANDES_STATUT                                                                                                              C ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-COMMANDES                                                                                                                                                                                               
-PK_COMMANDES                                                                                                                     P ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-COMMANDES                                                                                                                                                                                               
-FK_COMMANDES_CLIENT                                                                                                              R ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-CK_LIGNES_PRIX                                                                                                                   C ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-CK_LIGNES_QUANTITE                                                                                                               C ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-PK_LIGNES                                                                                                                        P ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-FK_LIGNES_COMMANDE                                                                                                               R ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-FK_LIGNES_PRODUIT                                                                                                                R ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-PRODUITS                                                                                                                                                                                                
-CK_PRODUITS_PRIX                                                                                                                 C ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-PRODUITS                                                                                                                                                                                                
-PK_PRODUITS                                                                                                                      P ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-PRODUITS                                                                                                                                                                                                
-FK_PRODUITS_CATEGORIE                                                                                                            R ENABLED  VALIDATED                                                   
-                                                                                                                                                                                                        
-
-15 rows selected.
-
-
-TABLE_NAME                                                                                                                                                                                              
---------------------------------------------------------------------------------------------------------------------------------                                                                        
-INDEX_NAME                                                                                                                                                                                              
---------------------------------------------------------------------------------------------------------------------------------                                                                        
-CATEGORIES                                                                                                                                                                                              
-PK_CATEGORIES                                                                                                                                                                                           
-                                                                                                                                                                                                        
-CATEGORIES                                                                                                                                                                                              
-UQ_CATEGORIES_LIBELLE                                                                                                                                                                                   
-                                                                                                                                                                                                        
-CLIENTS                                                                                                                                                                                                 
-PK_CLIENTS                                                                                                                                                                                              
-                                                                                                                                                                                                        
-CLIENTS                                                                                                                                                                                                 
-UQ_CLIENTS_EMAIL                                                                                                                                                                                        
-                                                                                                                                                                                                        
-COMMANDES                                                                                                                                                                                               
-IX_COMMANDES_CLIENT                                                                                                                                                                                     
-                                                                                                                                                                                                        
-COMMANDES                                                                                                                                                                                               
-PK_COMMANDES                                                                                                                                                                                            
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-IX_LIGNES_PRODUIT                                                                                                                                                                                       
-                                                                                                                                                                                                        
-LIGNES_COMMANDE                                                                                                                                                                                         
-PK_LIGNES                                                                                                                                                                                               
-                                                                                                                                                                                                        
-PRODUITS                                                                                                                                                                                                
-IX_PRODUITS_CATEGORIE                                                                                                                                                                                   
-                                                                                                                                                                                                        
-PRODUITS                                                                                                                                                                                                
-PK_PRODUITS                                                                                                                                                                                             
-                                                                                                                                                                                                        
-
-10 rows selected.
+PRODUITS
+PK_PRODUITS
 

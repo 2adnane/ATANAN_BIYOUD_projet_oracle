@@ -1,74 +1,56 @@
 
-BANNER_FULL                                                                                                                                                                                             
+BANNER_FULL
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free                                                                                                                     
-Version 23.26.4.0.0                                                                                                                                                                                     
-                                                                                                                                                                                                        
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Version 23.26.4.0.0
 
 
-VERSION_FULL      HOST_NAME                                                        INSTANCE_NAME                                                                                                        
------------------ ---------------------------------------------------------------- ----------------                                                                                                     
-23.26.4.0.0       db749b3823b4                                                     FREE                                                                                                                 
+VERSION_FULL      HOST_NAME                                                        INSTANCE_NAME
+----------------- ---------------------------------------------------------------- ----------------
+23.26.4.0.0       db749b3823b4                                                     FREE
 
-
-CON_NAME                                                                                                                                                                                                
+CON_NAME
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-FREEPDB1                                                                                                                                                                                                
+FREEPDB1
 
-
-NAME                                                                                                                                                                                                    
---------------------------------------------------------------------------------                                                                                                                        
-VALUE                                                                                                                                                                                                   
+NAME
+------------------------------
+VALUE
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-sga_max_size                                                                                                                                                                                            
-1610612736                                                                                                                                                                                              
-                                                                                                                                                                                                        
-sga_target                                                                                                                                                                                              
-0                                                                                                                                                                                                       
-                                                                                                                                                                                                        
-memory_target                                                                                                                                                                                           
-0                                                                                                                                                                                                       
-                                                                                                                                                                                                        
-undo_retention                                                                                                                                                                                          
-900                                                                                                                                                                                                     
-                                                                                                                                                                                                        
-pga_aggregate_target                                                                                                                                                                                    
-536870912                                                                                                                                                                                               
-                                                                                                                                                                                                        
+sga_max_size
+1610612736
 
+sga_target
+0
 
-PL/SQL procedure successfully completed.
+memory_target
+0
 
+undo_retention
+900
 
-PL/SQL procedure successfully completed.
+pga_aggregate_target
+536870912
 
+Tablespace TS_SHOP créé dans : /opt/oracle/oradata/FREE/FREEPDB1/
+Utilisateur SHOP créé.
 
-PL/SQL procedure successfully completed.
+TABLESPACE_NAME                STATUS    CONTENTS
+------------------------------ --------- ---------------------
+TS_SHOP                        ONLINE    PERMANENT
 
-
-TABLESPACE_NAME                STATUS    CONTENTS                                                                                                                                                       
------------------------------- --------- ---------------------                                                                                                                                          
-TS_SHOP                        ONLINE    PERMANENT                                                                                                                                                      
-
-
-FILE_NAME                                                                                                                                                                                               
+FILE_NAME
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        MO AUT                                                                                                                                                                                          
----------- ---                                                                                                                                                                                          
-/opt/oracle/oradata/FREE/FREEPDB1/ts_shop01.dbf                                                                                                                                                         
-       500 YES                                                                                                                                                                                          
-                                                                                                                                                                                                        
+        MO AUT
+---------- ---
+/opt/oracle/oradata/FREE/FREEPDB1/ts_shop01.dbf
+       500 YES
 
 
-USERNAME                                                                                                                         AUTHENTI DEFAULT_TABLESPACE                                            
--------------------------------------------------------------------------------------------------------------------------------- -------- ------------------------------                                
-SHOP                                                                                                                             NONE     TS_SHOP                                                       
+USERNAME                       AUTHENTI DEFAULT_TABLESPACE
+------------------------------ -------- ------------------------------
+SHOP                           NONE     TS_SHOP
 
-
-TABLESPACE_NAME                  QUOTA_MO                                                                                                                                                               
------------------------------- ----------                                                                                                                                                               
-TS_SHOP                              1024                                                                                                                                                               
-
-
-no rows selected
-
+TABLESPACE_NAME                  QUOTA_MO
+------------------------------ ----------
+TS_SHOP                              1024

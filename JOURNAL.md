@@ -39,6 +39,7 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 | D-23 | Privilèges système de SHOP | **Aucun.** SHOP n'a ni mot de passe ni CREATE SESSION ; tous ses objets sont créés par SYS avec le préfixe `shop.`. Les `CREATE TABLE/VIEW/SEQUENCE/PROCEDURE` sont retirés de `00_env_admin` (le script les révoque s'ils existent). Seul le quota sur TS_SHOP reste | [ ] |
 | D-24 | Sommes de contrôle de `02_chargement` | Séparateur décimal fixé (`NLS_NUMERIC_CHARACTERS = '.,'`), prix convertis avec `TO_CHAR(..., 'FM99999990.00')`, affichage en entier complet. Les données générées ne changent pas, mais **les valeurs des sommes de contrôle changent** : nouvelle référence à relever sur la machine de référence | [ ] |
 | D-25 | Quantité décimale | `NUMBER(6,0)` arrondit 2,5 en 3 sans erreur, et 0,4 en 0 puis ORA-02290 (test ajouté dans `01b`). À trancher : (a) garder `NUMBER(6,0)` et documenter la limite (contrôle côté application), ou (b) `NUMBER(8,2)` + `CHECK (quantite = TRUNC(quantite))` pour refuser la saisie | [ ] |
+| D-26 | Script maître | `99_master.sql <pct>` reconstruit tout depuis zéro (reset inclus) en 160 à 210 s à 100 % (deux passages ; le chargement représente 130 à 140 s), chronomètre chaque étape et termine par les contrôles C1 à C7 (objets valides, volumes, sommes de contrôle comparées à la référence — montant exact de référence : **357 273 211,18** —, statistiques, index, moindre privilège, audit). La récupération et les campagnes de mesure restent hors du maître (destructives ou chronométrées à part) | [ ] |
 
 ---
 
