@@ -122,27 +122,33 @@ SELECT ROW_NUMBER() OVER (ORDER BY d, id), id_client, d,
           JOIN stg_saison sa ON s.u_mois >= sa.cum_inf AND s.u_mois < sa.cum_sup);
 COMMIT;
 
-PROMPT ===== 7. Lignes : nombre de lignes par commande (moyenne 3,2) =====
-EXEC DBMS_RANDOM.SEED(42)
-CREATE TABLE stg_k AS SELECT id_commande, DBMS_RANDOM.VALUE AS u FROM commandes;
+PROMPT ===== 7. Lignes : tirage par commande (deterministe : ORA_HASH, graine 42) =====
+CREATE TABLE stg_k AS
+SELECT id_commande, ORA_HASH(id_commande || ':k', 999999, 42) / 1000000 AS u FROM commandes;
 
 PROMPT ===== 8. Lignes : produits candidats (80 pct sur les 20 pct populaires) =====
 CREATE TABLE stg_lig AS
-SELECT k.id_commande,
-       CASE WHEN DBMS_RANDOM.VALUE < 0.80
-            THEN 1 + FLOOR(&nb_hot * POWER(DBMS_RANDOM.VALUE, 1.5))
-            ELSE &nb_hot + 1 + FLOOR((&nb_prod - &nb_hot) * DBMS_RANDOM.VALUE)
+SELECT x.id_commande,
+       CASE WHEN x.h1 < 0.80
+            THEN 1 + FLOOR(&nb_hot * POWER(x.h2, 1.5))
+            ELSE &nb_hot + 1 + FLOOR((&nb_prod - &nb_hot) * x.h3)
        END AS id_produit,
-       1 + FLOOR(5 * POWER(DBMS_RANDOM.VALUE, 2)) AS quantite
-  FROM stg_k k
-  JOIN (SELECT LEVEL AS seq FROM dual CONNECT BY LEVEL <= 5) s
-    ON s.seq <= CASE WHEN k.u < 0.08 THEN 1 WHEN k.u < 0.25 THEN 2 WHEN k.u < 0.60 THEN 3
-                     WHEN k.u < 0.85 THEN 4 ELSE 5 END;
+       1 + FLOOR(5 * POWER(x.h4, 2)) AS quantite
+  FROM (SELECT k.id_commande,
+               ORA_HASH(k.id_commande || ':' || s.seq || ':a', 999999, 42) / 1000000 AS h1,
+               ORA_HASH(k.id_commande || ':' || s.seq || ':b', 999999, 42) / 1000000 AS h2,
+               ORA_HASH(k.id_commande || ':' || s.seq || ':c', 999999, 42) / 1000000 AS h3,
+               ORA_HASH(k.id_commande || ':' || s.seq || ':d', 999999, 42) / 1000000 AS h4
+          FROM stg_k k
+          JOIN (SELECT LEVEL AS seq FROM dual CONNECT BY LEVEL <= 5) s
+            ON s.seq <= CASE WHEN k.u < 0.08 THEN 1 WHEN k.u < 0.25 THEN 2 WHEN k.u < 0.60 THEN 3
+                             WHEN k.u < 0.85 THEN 4 ELSE 5 END) x;
 
 PROMPT ===== 9. Lignes : dedoublonnage + prix historique (85 a 105 pct du prix courant) =====
 INSERT INTO lignes_commande (id_commande, id_produit, quantite, prix_unitaire)
 SELECT g.id_commande, g.id_produit, g.quantite,
-       ROUND(p.prix_courant * DBMS_RANDOM.VALUE(0.85, 1.05), 2)
+       ROUND(p.prix_courant * (0.85 + 0.20 *
+             ORA_HASH(g.id_commande || ':' || g.id_produit || ':p', 9999, 42) / 9999), 2)
   FROM (SELECT id_commande, id_produit, SUM(quantite) AS quantite
           FROM stg_lig GROUP BY id_commande, id_produit) g
   JOIN produits p ON p.id_produit = g.id_produit;
@@ -172,9 +178,21 @@ UNION ALL SELECT 'CLIENTS', COUNT(*) FROM clients
 UNION ALL SELECT 'PRODUITS', COUNT(*) FROM produits
 UNION ALL SELECT 'COMMANDES', COUNT(*) FROM commandes
 UNION ALL SELECT 'LIGNES_COMMANDE', COUNT(*) FROM lignes_commande;
+
 SELECT statut, COUNT(*) AS nb, ROUND(100 * RATIO_TO_REPORT(COUNT(*)) OVER (), 1) AS pct
   FROM commandes GROUP BY statut ORDER BY nb DESC;
+
 SELECT MIN(date_commande) AS premiere, MAX(date_commande) AS derniere FROM commandes;
-SELECT ROUND(COUNT(*) / (SELECT COUNT(*) FROM commandes), 2) AS lignes_par_commande FROM lignes_commande;
-SELECT COUNT(*) AS controle_nb_lignes, SUM(quantite * prix_unitaire) AS controle_montant_total FROM lignes_commande;
-SPOOL OFF
+
+SELECT ROUND((SELECT COUNT(*) FROM lignes_commande) / (SELECT COUNT(*) FROM commandes), 2)
+       AS lignes_par_commande FROM dual;
+
+SELECT COUNT(*) AS controle_nb_lignes, SUM(quantite * prix_unitaire) AS controle_montant_total
+  FROM lignes_commande;
+
+PROMPT -- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
+SELECT (SELECT SUM(ORA_HASH(id_client||':'||nom||':'||email||':'||region||':'||TO_CHAR(date_inscription,'YYYYMMDD'))) FROM clients) AS cs_clients,
+       (SELECT SUM(ORA_HASH(id_produit||':'||id_categorie||':'||prix_courant)) FROM produits) AS cs_produits,
+       (SELECT SUM(ORA_HASH(id_commande||':'||id_client||':'||TO_CHAR(date_commande,'YYYYMMDDHH24MISS')||':'||statut)) FROM commandes) AS cs_commandes,
+       (SELECT SUM(ORA_HASH(id_commande||':'||id_produit||':'||quantite||':'||prix_unitaire)) FROM lignes_commande) AS cs_lignes
+  FROM dual;

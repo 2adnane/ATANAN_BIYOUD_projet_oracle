@@ -4,13 +4,13 @@
 
 1 ligne sélectionnée.
 
-Ecoulé : 00 :00 :00.01
-Volumes : clients=     20000 produits=      5000 commandes=    200000 gros_clients=       200 produits_populaires=      1000
+Ecoulé : 00 :00 :00.00
+Volumes : clients=       200 produits=        50 commandes=      2000 gros_clients=         2 produits_populaires=        10
 ===== 0. Remise a vide (enfants d'abord) =====
 
-5864 lignes supprimées.
+5902 lignes supprimées.
 
-Ecoulé : 00 :00 :00.29
+Ecoulé : 00 :00 :00.34
 
 2000 lignes supprimées.
 
@@ -26,7 +26,7 @@ Ecoulé : 00 :00 :00.01
 
 30 lignes supprimées.
 
-Ecoulé : 00 :00 :00.00
+Ecoulé : 00 :00 :00.01
 
 Validation effectuée.
 
@@ -34,7 +34,7 @@ Ecoulé : 00 :00 :00.01
 
 Table supprimée.
 
-Ecoulé : 00 :00 :00.01
+Ecoulé : 00 :00 :00.00
 
 Table supprimée.
 
@@ -42,7 +42,7 @@ Ecoulé : 00 :00 :00.01
 
 Table supprimée.
 
-Ecoulé : 00 :00 :00.01
+Ecoulé : 00 :00 :00.00
 
 Table supprimée.
 
@@ -51,11 +51,11 @@ Ecoulé : 00 :00 :00.01
 
 Procédure PL/SQL terminée avec succès.
 
-Ecoulé : 00 :00 :00.01
+Ecoulé : 00 :00 :00.00
 
 30 lignes créées.
 
-Ecoulé : 00 :00 :00.01
+Ecoulé : 00 :00 :00.03
 
 Validation effectuée.
 
@@ -64,33 +64,33 @@ Ecoulé : 00 :00 :00.00
 
 Procédure PL/SQL terminée avec succès.
 
-Ecoulé : 00 :00 :00.01
+Ecoulé : 00 :00 :00.00
 
-5000 lignes créées.
+50 lignes créées.
 
-Ecoulé : 00 :00 :00.34
+Ecoulé : 00 :00 :00.02
 
 Validation effectuée.
 
-Ecoulé : 00 :00 :00.00
+Ecoulé : 00 :00 :00.01
 ===== 3. Clients =====
 
 Procédure PL/SQL terminée avec succès.
 
-Ecoulé : 00 :00 :00.01
+Ecoulé : 00 :00 :00.00
 
-20000 lignes créées.
+200 lignes créées.
 
-Ecoulé : 00 :00 :09.45
+Ecoulé : 00 :00 :00.11
 
 Validation effectuée.
 
-Ecoulé : 00 :00 :00.00
+Ecoulé : 00 :00 :00.02
 ===== 4. Saisonnalite : poids par mois (24 mois) =====
 
 Table créée.
 
-Ecoulé : 00 :00 :00.05
+Ecoulé : 00 :00 :00.11
 
 MOIS         POIDS       PART                                                                                                                                                                           
 ------- ---------- ----------                                                                                                                                                                           
@@ -121,26 +121,8 @@ MOIS         POIDS       PART
 
 24 lignes sélectionnées.
 
-Ecoulé : 00 :00 :00.02
+Ecoulé : 00 :00 :00.01
 ===== 5. Commandes : tirages aleatoires (table de travail) =====
-
-Procédure PL/SQL terminée avec succès.
-
-Ecoulé : 00 :00 :00.00
-
-Table créée.
-
-Ecoulé : 00 :00 :13.49
-===== 6. Commandes : insertion (id croissant avec la date) =====
-
-200000 lignes créées.
-
-Ecoulé : 00 :00 :11.96
-
-Validation effectuée.
-
-Ecoulé : 00 :00 :00.04
-===== 7. Lignes : nombre de lignes par commande (moyenne 3,2) =====
 
 Procédure PL/SQL terminée avec succès.
 
@@ -148,26 +130,40 @@ Ecoulé : 00 :00 :00.01
 
 Table créée.
 
-Ecoulé : 00 :00 :02.70
+Ecoulé : 00 :00 :00.32
+===== 6. Commandes : insertion (id croissant avec la date) =====
+
+2000 lignes créées.
+
+Ecoulé : 00 :00 :00.14
+
+Validation effectuée.
+
+Ecoulé : 00 :00 :00.01
+===== 7. Lignes : tirage par commande (deterministe : ORA_HASH, graine 42) =====
+
+Table créée.
+
+Ecoulé : 00 :00 :00.09
 ===== 8. Lignes : produits candidats (80 pct sur les 20 pct populaires) =====
 
 Table créée.
 
-Ecoulé : 00 :00 :55.81
+Ecoulé : 00 :00 :00.42
 ===== 9. Lignes : dedoublonnage + prix historique (85 a 105 pct du prix courant) =====
 
-643433 lignes créées.
+5902 lignes créées.
 
-Ecoulé : 00 :00 :35.44
+Ecoulé : 00 :00 :00.13
 
 Validation effectuée.
 
-Ecoulé : 00 :00 :00.02
+Ecoulé : 00 :00 :00.00
 ===== 10. Nettoyage des tables de travail =====
 
 Table supprimée.
 
-Ecoulé : 00 :00 :00.13
+Ecoulé : 00 :00 :00.09
 
 Table supprimée.
 
@@ -175,12 +171,20 @@ Ecoulé : 00 :00 :00.08
 
 Table supprimée.
 
-Ecoulé : 00 :00 :00.08
+Ecoulé : 00 :00 :00.06
 
 Table supprimée.
 
-Ecoulé : 00 :00 :00.08
+Ecoulé : 00 :00 :00.06
 ===== 11. Identites : repartir apres le plus grand id charge =====
+
+Table modifiée.
+
+Ecoulé : 00 :00 :00.07
+
+Table modifiée.
+
+Ecoulé : 00 :00 :00.05
 
 Table modifiée.
 
@@ -189,44 +193,36 @@ Ecoulé : 00 :00 :00.03
 Table modifiée.
 
 Ecoulé : 00 :00 :00.05
-
-Table modifiée.
-
-Ecoulé : 00 :00 :00.04
-
-Table modifiée.
-
-Ecoulé : 00 :00 :00.05
 ===== 12. Statistiques de l'optimiseur =====
 
 Procédure PL/SQL terminée avec succès.
 
-Ecoulé : 00 :00 :05.86
+Ecoulé : 00 :00 :01.07
 ===== 13. Controles =====
 
 TBL                     NB                                                                                                                                                                              
 --------------- ----------                                                                                                                                                                              
 CATEGORIES              30                                                                                                                                                                              
-CLIENTS              20000                                                                                                                                                                              
-PRODUITS              5000                                                                                                                                                                              
-COMMANDES           200000                                                                                                                                                                              
-LIGNES_COMMANDE     643433                                                                                                                                                                              
+CLIENTS                200                                                                                                                                                                              
+PRODUITS                50                                                                                                                                                                              
+COMMANDES             2000                                                                                                                                                                              
+LIGNES_COMMANDE       5902                                                                                                                                                                              
 
 5 lignes sélectionnées.
 
-Ecoulé : 00 :00 :00.25
+Ecoulé : 00 :00 :00.01
 
 STATUT               NB        PCT                                                                                                                                                                      
 ------------ ---------- ----------                                                                                                                                                                      
-LIVREE           180856       90,4                                                                                                                                                                      
-ANNULEE            9884        4,9                                                                                                                                                                      
-EXPEDIEE           5478        2,7                                                                                                                                                                      
-PAYEE              2816        1,4                                                                                                                                                                      
-EN_ATTENTE          966         ,5                                                                                                                                                                      
+LIVREE             1780         89                                                                                                                                                                      
+ANNULEE             117        5,9                                                                                                                                                                      
+EXPEDIEE             65        3,3                                                                                                                                                                      
+PAYEE                26        1,3                                                                                                                                                                      
+EN_ATTENTE           12         ,6                                                                                                                                                                      
 
 5 lignes sélectionnées.
 
-Ecoulé : 00 :00 :00.06
+Ecoulé : 00 :00 :00.02
 
 PREMIERE DERNIERE                                                                                                                                                                                       
 -------- --------                                                                                                                                                                                       
@@ -234,20 +230,63 @@ PREMIERE DERNIERE
 
 1 ligne sélectionnée.
 
-Ecoulé : 00 :00 :00.04
-SELECT ROUND(COUNT(*) / (SELECT COUNT(*) FROM commandes), 2) AS lignes_par_commande FROM lignes_commande
-                                *
-ERREUR à la ligne 1 :
-ORA-00937: la fonction de groupe ne porte pas sur un groupe simple 
-Aide : https://docs.oracle.com/error-help/db/ora-00937/ 
-
-
 Ecoulé : 00 :00 :00.01
 
-CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL                                                                                                                                                               
------------------- ----------------------                                                                                                                                                               
-            643433              357273132                                                                                                                                                               
+LIGNES_PAR_COMMANDE                                                                                                                                                                                     
+-------------------                                                                                                                                                                                     
+               2,95                                                                                                                                                                                     
 
 1 ligne sélectionnée.
 
-Ecoulé : 00 :00 :00.17
+Ecoulé : 00 :00 :00.02
+
+CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL                                                                                                                                                               
+------------------ ----------------------                                                                                                                                                               
+              5902             4404056,19                                                                                                                                                               
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.03
+-- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
+
+CS_CLIENTS CS_PRODUITS CS_COMMANDES  CS_LIGNES                                                                                                                                                          
+---------- ----------- ------------ ----------                                                                                                                                                          
+4,1930E+11  1,0677E+11   4,2816E+12 1,2674E+13                                                                                                                                                          
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.05
+SQL> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session modifiée.
+
+Ecoulé : 00 :00 :00.00
+SQL> SELECT segment_name, segment_type, ROUND(bytes/1024/1024,1) AS mo
+  2    FROM dba_segments WHERE owner = 'SHOP' ORDER BY bytes DESC FETCH FIRST 10 ROWS ONLY;
+
+SEGMENT_NAME                                                                                                                     SEGMENT_TYPE               MO                                          
+-------------------------------------------------------------------------------------------------------------------------------- ------------------ ----------                                          
+PK_LIGNES                                                                                                                        INDEX                      17                                          
+LIGNES_COMMANDE                                                                                                                  TABLE                      16                                          
+IX_LIGNES_PRODUIT                                                                                                                INDEX                      15                                          
+COMMANDES                                                                                                                        TABLE                       7                                          
+IX_COMMANDES_CLIENT                                                                                                              INDEX                       5                                          
+PK_COMMANDES                                                                                                                     INDEX                       4                                          
+CLIENTS                                                                                                                          TABLE                       3                                          
+UQ_CLIENTS_EMAIL                                                                                                                 INDEX                      ,8                                          
+PK_CLIENTS                                                                                                                       INDEX                      ,4                                          
+PRODUITS                                                                                                                         TABLE                      ,3                                          
+
+10 lignes sélectionnées.
+
+Ecoulé : 00 :00 :00.52
+SQL> SELECT ROUND(SUM(bytes)/1024/1024) AS total_mo FROM dba_segments WHERE owner = 'SHOP';
+
+  TOTAL_MO                                                                                                                                                                                              
+----------                                                                                                                                                                                              
+        69                                                                                                                                                                                              
+
+1 ligne sélectionnée.
+
+Ecoulé : 00 :00 :00.71
+SQL> exit
