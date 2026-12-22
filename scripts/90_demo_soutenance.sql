@@ -102,8 +102,9 @@ SELECT requete, version, parametres, temps_median_ms AS ms, lectures_logiques AS
  WHERE requete IN ('R1', 'R2', 'R3')
    AND version IN ('BASE', 'V1_REECRITURE', 'V2_V1+INDEX', 'BASE_MEM128', 'V1_MEM128')
  ORDER BY requete, parametres, version;
-PROMPT -- R2 : réécriture retenue (-49 à -59 % sur 12 mois) ; index : -29 % de lectures
-PROMPT -- sur 1 mois mais +57 à +128 % de temps d'insertion -> compromis, non retenu seul.
+PROMPT -- R2 : réécriture retenue (gain sur 12 mois à mémoire fixée) ; index date/statut :
+PROMPT -- moins de lectures sur 1 mois mais insertions ralenties -> compromis, non retenu.
+PROMPT -- R1 : index composite client/date retenu (-96 % de lectures), il remplace l'index client.
 PAUSE  [Entrée] -> 5. Récupération
 
 PROMPT

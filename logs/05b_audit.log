@@ -112,16 +112,16 @@ Rollback complete.
 
 HEURE        DBUSERNAME     ACTION_N OBJECT_NAM   CODE POLITIQUE              REQUETE
 ------------ -------------- -------- ---------- ------ ---------------------- ------------------------------------------------------------
-11:53:27.89  USR_REPORTING  LOGON                 1017 ORA_LOGIN_LOGOUT, POL_
+14:20:48.00  USR_REPORTING  LOGON                 1017 ORA_LOGIN_LOGOUT, POL_
                                                        ECHECS_CONNEXION
 
-11:53:28.97  USR_REPORTING  LOGON                 1017 ORA_LOGIN_LOGOUT, POL_
+14:20:49.06  USR_REPORTING  LOGON                 1017 ORA_LOGIN_LOGOUT, POL_
                                                        ECHECS_CONNEXION
 
-11:53:29.41  USR_OPERATEUR  UPDATE   PRODUITS     2004 POL_MODIF_PRIX         UPDATE shop.produits SET prix_courant = prix_courant * 2 WHE
+14:20:49.17  USR_OPERATEUR  UPDATE   PRODUITS     2004 POL_MODIF_PRIX         UPDATE shop.produits SET prix_courant = prix_courant * 2 WHE
 
 
-11:53:29.66  SYS            UPDATE   PRODUITS        0 POL_MODIF_PRIX         UPDATE shop.produits SET prix_courant = prix_courant + 0.01
+14:20:49.21  SYS            UPDATE   PRODUITS        0 POL_MODIF_PRIX         UPDATE shop.produits SET prix_courant = prix_courant + 0.01
 
 
 

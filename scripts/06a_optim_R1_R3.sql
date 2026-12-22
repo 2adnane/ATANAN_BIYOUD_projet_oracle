@@ -663,16 +663,26 @@ PROMPT -- Index d'essai supprimé : état de départ rétabli (décision au gel 
 DROP INDEX shop.ix_commandes_date_statut;
 
 PROMPT ######################################################################
-PROMPT # CONCLUSION — À RÉDIGER PAR A D'APRÈS LES TABLEAUX R1.6 ET R3.6
+PROMPT # CONCLUSION R1 / R3 — chiffres : tableaux R1.6 et R3.6 de CE passage
 PROMPT ######################################################################
-PROMPT Questions à trancher avec B au gel des index :
-PROMPT  * R1 : V2 justifie-t-elle IX_COMMANDES_CLIENT_DATE ? Si oui, il peut
-PROMPT    REMPLACER IX_COMMANDES_CLIENT (même tête id_client) : un index de moins
-PROMPT    à maintenir à chaque insertion de commande.
-PROMPT  * R3 : le gain de V2 suffit-il à conserver IX_COMMANDES_DATE_STATUT, alors que
-PROMPT    R2 seule ne le justifiait pas (+7 Mo, insertion +57 a +128 %, D-22) ?
-PROMPT  * Un essai sans gain ou un compromis doit être documenté (sujet 3.2) :
-PROMPT    R2 en fournit déjà un (index non retenu), R3 peut en fournir un autre.
+PROMPT R1 (historique d'un client) :
+PROMPT  * V1 (réécriture) réduit déjà nettement temps et lectures ; V2 (index
+PROMPT    composite id_client, date_commande, id_commande) élimine presque tous
+PROMPT    les accès à la table : c'est le gain le plus fort du projet.
+PROMPT  * Décision (gel 06z, D-29) : IX_COMMANDES_CLIENT_DATE RETENU et il
+PROMPT    REMPLACE IX_COMMANDES_CLIENT (même tête id_client) -> toujours un seul
+PROMPT    index à maintenir à l'insertion d'une commande.
+PROMPT R3 (top produits d'un trimestre) :
+PROMPT  * V1 seule ne change pas les lectures ; ses écarts de temps restent dans
+PROMPT    le bruit de mesure (ils changent de signe d'un passage à l'autre).
+PROMPT  * V2 réduit les lectures (parcours d'index au lieu de COMMANDES) pour un
+PROMPT    gain de temps faible.
+PROMPT  * Décision (gel 06z, D-22, D-29) : IX_COMMANDES_DATE_STATUT NON RETENU :
+PROMPT    ce gain modeste, inutile à R2 sur 12 mois, ne compense pas +7 Mo et le
+PROMPT    ralentissement de l'insertion des commandes (06b, section 7.2).
+PROMPT  * Essai sans gain suffisant documenté (sujet 3.2), comme pour R2.
+PROMPT Limites : temps absolus dépendants de la charge de la machine ; seules les
+PROMPT comparaisons d'un même passage sont valides ; lectures = indicateur stable.
 
 SPOOL OFF
 PROMPT ===== Fin : réapplication des index retenus (gel, 06z) =====

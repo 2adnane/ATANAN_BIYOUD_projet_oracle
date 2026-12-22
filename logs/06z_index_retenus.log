@@ -13,7 +13,7 @@ PL/SQL procedure successfully completed.
 INDEX_NAME                 COLONNES                                       TAILLE_MO
 -------------------------- --------------------------------------------- ----------
 IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE                  7
-PK_COMMANDES               ID_COMMANDE                                            4
+PK_COMMANDES               ID_COMMANDE                                            6
 
 2 rows selected.
 

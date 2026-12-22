@@ -635,24 +635,53 @@ PROMPT ===== 6.5 État final : index NON conservé pour R2 (voir conclusion) ===
 -- Décision finale prise avec A au gel des index (R3 a les mêmes prédicats que R2).
 
 PROMPT ######################################################################
-PROMPT # 7. CONCLUSION R2
+PROMPT # 7. CONCLUSION R2 — chiffres calculés sur les mesures de CE passage
 PROMPT ######################################################################
-PROMPT Retenu   : V1 (réécriture : agrégation par mois et produit AVANT les jointures).
-PROMPT            12 mois, mémoire fixée : -53 % puis -59 % sur deux passages, résultats équivalents.
-PROMPT            1 mois : neutre à favorable (temps trop variables pour conclure plus finement).
-PROMPT Compromis: index IX_COMMANDES_DATE_STATUT non conservé pour R2 seule.
-PROMPT            Gain : -28 % de lectures logiques sur 1 mois (2814 -> 2030), aucun sur 12 mois
-PROMPT            (index non utilisé : 52 % de la table, parcours complet moins coûteux).
-PROMPT            Coût : +7 Mo (taille de la table elle-même), insertion de 10 000 commandes
-PROMPT            +57 % (246 -> 385 ms), redo +21 %. L'insertion de commandes est le chemin
-PROMPT            critique de l'application ; le tableau de bord est consulté ponctuellement.
-PROMPT            Décision finale avec R3 (mêmes prédicats sur COMMANDES).
-PROMPT Limites  : en mémoire AUTO, la jointure COMMANDES x LIGNES (42 Mo) déborde sur TEMP
-PROMPT            selon la mémoire accordée -> temps 12 mois bimodaux (0,4 s / 2-3 s) ;
-PROMPT            comparaison faite à mémoire fixée (128 Mo). Base en cache : 0 lecture
-PROMPT            physique hors TEMP ; lectures logiques = indicateur principal.
-PROMPT Méthode  : outil v1 sans bind peeking (E-Rows = 400 par défaut) détecté et corrigé (v2).
+PROMPT ===== 7.1 Écarts par rapport à la référence (même période, même mode mémoire) =====
+COLUMN version    FORMAT A16
+COLUMN periode    FORMAT A8
+COLUMN memoire    FORMAT A8
+COLUMN gain_temps_pct    FORMAT S990
+COLUMN gain_lectures_pct FORMAT S990
+WITH m AS (
+  SELECT version, parametres, temps_median_ms, lectures_logiques,
+         CASE WHEN parametres LIKE 'date_debut=2025-06-01%' THEN '1 mois' ELSE '12 mois' END AS periode,
+         CASE WHEN version LIKE '%MEM128' THEN 'fixe' ELSE 'auto' END AS memoire,
+         CASE WHEN version LIKE 'BASE%' THEN 'BASE'
+              WHEN version LIKE 'V1%'   THEN 'V1'
+              ELSE 'V2' END AS essai
+    FROM shop.v_mesures_mediane WHERE requete = 'R2')
+SELECT m.version, m.periode, m.memoire, m.temps_median_ms, m.lectures_logiques,
+       ROUND(100 * (m.temps_median_ms   - b.temps_median_ms)   / b.temps_median_ms)   AS gain_temps_pct,
+       ROUND(100 * (m.lectures_logiques - b.lectures_logiques) / b.lectures_logiques) AS gain_lectures_pct
+  FROM m JOIN m b
+    ON b.essai = 'BASE' AND b.periode = m.periode AND b.memoire = m.memoire
+ ORDER BY m.periode DESC, m.memoire, m.essai;
 
+PROMPT ===== 7.2 Coût de l'index à l'insertion (lot de 10 000 commandes) =====
+COLUMN surcout_temps_pct FORMAT S990
+SELECT a.temps_median_ms AS avec_index_ms, s.temps_median_ms AS sans_index_ms,
+       ROUND(100 * (a.temps_median_ms - s.temps_median_ms) / s.temps_median_ms) AS surcout_temps_pct
+  FROM shop.v_mesures_mediane a JOIN shop.v_mesures_mediane s
+    ON s.requete = 'LOT' AND s.version = 'SANS_INDEX'
+ WHERE a.requete = 'LOT' AND a.version = 'AVEC_INDEX';
+
+PROMPT ===== 7.3 Lecture des résultats =====
+PROMPT Retenu   : V1 (réécriture : agrégation par mois et produit AVANT les jointures).
+PROMPT            Lectures identiques à BASE : le gain vient du calcul (moins de lignes à
+PROMPT            joindre et à regrouper), visible sur 12 mois à mémoire fixée (7.1).
+PROMPT            Sur 1 mois, les écarts de temps restent dans le bruit de mesure.
+PROMPT Index    : IX_COMMANDES_DATE_STATUT réduit les lectures sur 1 mois seulement
+PROMPT            (parcours d'index au lieu de la table) ; inutilisé sur 12 mois (52 % de la
+PROMPT            table : parcours complet moins coûteux). Il coûte +7 Mo et ralentit
+PROMPT            l'insertion des commandes (7.2), chemin critique de l'application :
+PROMPT            non conservé (D-22, D-29).
+PROMPT Limites  : en mémoire AUTO, la jointure COMMANDES x LIGNES (42 Mo) déborde sur TEMP
+PROMPT            selon la mémoire accordée -> temps 12 mois très variables ; la comparaison
+PROMPT            se fait donc à mémoire fixée (128 Mo). Les temps absolus dépendent de la
+PROMPT            charge de la machine : seules les comparaisons d'un même passage sont valides.
+PROMPT            Les lectures logiques sont l'indicateur stable.
+PROMPT Méthode  : outil v1 sans bind peeking (E-Rows = 400 par défaut) détecté et corrigé (v2).
 PROMPT ===== Tableau comparatif R2 (médianes, chauffe exclue) =====
 COLUMN requete    FORMAT A6
 COLUMN version    FORMAT A14

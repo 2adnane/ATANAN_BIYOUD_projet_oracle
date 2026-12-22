@@ -5,8 +5,8 @@
 
 ETAPE          HEURE
 -------------- --------------------------
-T1             2026-12-22 12:08:41.946
-FIN_INCIDENT   2026-12-22 12:08:43.094
+T1             2026-12-22 14:23:57.029
+FIN_INCIDENT   2026-12-22 14:23:58.008
 
 2 rows selected.
 
@@ -18,8 +18,10 @@ HEURE_UTC               QUI        COMPTE_OS  POSTE          PROGRAMME          
 2026-12-20 01:14:39.80  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.COMMANDES              0
 2026-12-22 12:08:42.73  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.LIGNES_COMMANDE        0
 2026-12-22 12:08:43.02  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.COMMANDES              0
+2026-12-22 14:23:57.62  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.LIGNES_COMMANDE        0
+2026-12-22 14:23:57.84  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.COMMANDES              0
 
-4 rows selected.
+6 rows selected.
 
 -- Texte exact des requêtes de suppression (colonne SQL_TEXT) :
 
@@ -39,8 +41,15 @@ HEURE_UTC               QUI        REQUETE
 12:08:43.02             ADM_SHOP   DELETE FROM shop.commandes
                                     WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01'
 
+14:23:57.62             ADM_SHOP   DELETE FROM shop.lignes_commande
+                                    WHERE id_commande IN (SELECT id_commande FROM shop.commandes
+                                                           WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01')
 
-4 rows selected.
+14:23:57.84             ADM_SHOP   DELETE FROM shop.commandes
+                                    WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01'
+
+
+6 rows selected.
 
 -- À noter pour le rapport : l'audit dit QUI, QUAND, D'OÙ et QUELLE requête,
 -- mais pas COMBIEN de lignes ni LESQUELLES : c'est la sauvegarde (ou AS OF)
@@ -49,14 +58,14 @@ HEURE_UTC               QUI        REQUETE
 
 POLITIQUE                  ACTION   QUI          CODE  NB_TRACES
 -------------------------- -------- ---------- ------ ----------
-ORA_LOGIN_LOGOUT, POL_ECHE LOGON    USR_REPORT   1017          4
+ORA_LOGIN_LOGOUT, POL_ECHE LOGON    USR_REPORT   1017          8
 CS_CONNEXION                        ING
 
-POL_MODIF_PRIX             UPDATE   SYS             0          2
-POL_MODIF_PRIX             UPDATE   USR_OPERAT   2004          3
+POL_MODIF_PRIX             UPDATE   SYS             0          4
+POL_MODIF_PRIX             UPDATE   USR_OPERAT   2004          5
                                     EUR
 
-POL_SUPPR_COMMANDES        DELETE   ADM_SHOP        0          4
+POL_SUPPR_COMMANDES        DELETE   ADM_SHOP        0          6
 
 4 rows selected.
 
@@ -109,10 +118,10 @@ Audit Policy dropped.
 
 VERSION      PARAMETRES                    NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS
 ------------ -------------------------- ---------- --------------- ------------ ------------
-SANS_AUDIT   lignes=10000 mode=LIGNE             3         1810.08     1212.279     1904.788
-AVEC_AUDIT   lignes=10000 mode=LIGNE             3       10220.784     9760.788    14725.427
-SANS_AUDIT   lignes=10000 mode=UNIQUE            3         126.059      109.493      198.882
-AVEC_AUDIT   lignes=10000 mode=UNIQUE            3         132.543      124.976      199.455
+SANS_AUDIT   lignes=10000 mode=LIGNE             3        1310.404      503.239     1380.824
+AVEC_AUDIT   lignes=10000 mode=LIGNE             3        7807.029     3910.188    30461.094
+SANS_AUDIT   lignes=10000 mode=UNIQUE            3         263.152       36.501      272.349
+AVEC_AUDIT   lignes=10000 mode=UNIQUE            3         124.551        38.87    41324.306
 
 4 rows selected.
 
@@ -139,8 +148,8 @@ AVEC_AUDIT   lignes=10000 mode=UNIQUE            3 traces=1 octets_audsys=0
 
 PARAMETRES                 SANS_AUDIT_MS AVEC_AUDIT_MS SURCOUT_PCT
 -------------------------- ------------- ------------- -----------
-lignes=10000 mode=LIGNE          1810.08     10220.784         465
-lignes=10000 mode=UNIQUE         126.059       132.543           5
+lignes=10000 mode=LIGNE         1310.404      7807.029         496
+lignes=10000 mode=UNIQUE         263.152       124.551         -53
 
 2 rows selected.
 

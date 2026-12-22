@@ -32,7 +32,7 @@ Grant succeeded.
 
 MVIEW_NAME                 REFRESH_ REFRESH_M STALENESS           DERNIER_RAFRAICHISS
 -------------------------- -------- --------- ------------------- -------------------
-MV_VENTES_MOIS_CATEGORIE   COMPLETE DEMAND    FRESH               2026-12-22 12:03:13
+MV_VENTES_MOIS_CATEGORIE   COMPLETE DEMAND    FRESH               2026-12-22 14:21:40
 
 1 row selected.
 
@@ -59,10 +59,10 @@ PL/SQL procedure successfully completed.
 ===== 3. Mesures : R2 V1 (version retenue en 06b) contre la MV =====
 -- Mesurées ici, dans la même session et au même moment, pour être comparables
 -- (requête 'R2MV' : les mesures de 06b ne sont pas modifiées).
-R2MV / V1_REECRITURE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 92.025 ms, 2871 lectures logiques, 30 lignes
-R2MV / V3_VUE_MAT [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 1.657 ms, 5 lectures logiques, 30 lignes
-R2MV / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 2173.706 ms, 2871 lectures logiques, 360 lignes
-R2MV / V3_VUE_MAT [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 4.028 ms, 5 lectures logiques, 360 lignes
+R2MV / V1_REECRITURE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 34.382 ms, 2887 lectures logiques, 30 lignes
+R2MV / V3_VUE_MAT [date_debut=2025-06-01;date_fin=2025-07-01] : médiane .439 ms, 5 lectures logiques, 30 lignes
+R2MV / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 151.631 ms, 2887 lectures logiques, 360 lignes
+R2MV / V3_VUE_MAT [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 1.272 ms, 5 lectures logiques, 360 lignes
 
 PL/SQL procedure successfully completed.
 
@@ -112,11 +112,11 @@ PL/SQL procedure successfully completed.
 
 REQUETE  VERSION            PARAMETRES                                    NB_RUNS TEMPS_MEDIAN_MS LECTURES_LOGIQUES     LIGNES
 -------- ------------------ ------------------------------------------ ---------- --------------- ----------------- ----------
-R2MV     V1_REECRITURE      date_debut=2025-01-01;date_fin=2026-01-01           5        2173.706              2871        360
-R2MV     V3_VUE_MAT         date_debut=2025-01-01;date_fin=2026-01-01           5           4.028                 5        360
-R2MV     V1_REECRITURE      date_debut=2025-06-01;date_fin=2025-07-01           5          92.025              2871         30
-R2MV     V3_VUE_MAT         date_debut=2025-06-01;date_fin=2025-07-01           5           1.657                 5         30
-REFRESH  COMPLET_ATOMIQUE   mv_ventes_mois_categorie                            3         740.268
+R2MV     V1_REECRITURE      date_debut=2025-01-01;date_fin=2026-01-01           5         151.631              2887        360
+R2MV     V3_VUE_MAT         date_debut=2025-01-01;date_fin=2026-01-01           5           1.272                 5        360
+R2MV     V1_REECRITURE      date_debut=2025-06-01;date_fin=2025-07-01           5          34.382              2887         30
+R2MV     V3_VUE_MAT         date_debut=2025-06-01;date_fin=2025-07-01           5            .439                 5         30
+REFRESH  COMPLET_ATOMIQUE   mv_ventes_mois_categorie                            3         233.336
 
 5 rows selected.
 

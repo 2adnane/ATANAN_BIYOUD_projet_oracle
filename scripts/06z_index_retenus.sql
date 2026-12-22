@@ -11,7 +11,7 @@
 --   O = conserver / créer      N = ne pas créer (ou supprimer s'il existe)
 --   * IX_COMMANDES_DATE_STATUT (date_commande, statut, id_commande)
 --       R2 seule : NON (D-22 : -29 % de lectures sur 1 mois, rien sur 12 mois,
---       insertion +57 à +128 %). À confirmer avec le gain mesuré sur R3 (06a, R3.6).
+--       insertion des commandes ralentie, 06b 7.2). À confirmer avec le gain mesuré sur R3 (06a, R3.6).
 --   * IX_COMMANDES_CLIENT_DATE (id_client, date_commande, id_commande)
 --       selon R1 (06a, R1.6).
 --   * Remplacement de IX_COMMANDES_CLIENT par IX_COMMANDES_CLIENT_DATE
@@ -20,7 +20,7 @@
 -- ============================================================================
 -- Décisions proposées par B d'après les mesures (06a, 06b), à valider par A :
 --   date/statut : N  (R2 : rien sur 12 mois ; R3 : -24 % de lectures mais temps
---                     identique ou pire selon la machine ; insertion +57 a +128 %)
+--                     identique ou pire selon la machine ; insertion ralentie, 06b 7.2)
 --   client/date : O  (R1 gros client : -96 % de lectures, -73 a -83 % de temps,
 --                     mesuré sur les deux machines)
 --   remplacer   : O  (même tête id_client : couvre aussi la clé étrangère ;

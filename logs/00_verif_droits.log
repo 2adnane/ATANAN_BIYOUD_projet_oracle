@@ -25,8 +25,8 @@ FREEPDB1                       READ WRITE
 ELEMENT                                  VALEUR
 ---------------------------------------- --------------------------------------------------------------------------------
 Redo Buffers                             4 Mo
-Buffer Cache Size                        848 Mo
-Shared Pool Size                         608 Mo
+Buffer Cache Size                        832 Mo
+Shared Pool Size                         624 Mo
 Maximum SGA Size                         1529 Mo
 
 ELEMENT                                  VALEUR
@@ -67,7 +67,7 @@ Répertoire DATA_PUMP_DIR (2.3)           /opt/oracle/admin/FREE/dpdump/5E1706E2
 
   COUNT(*)
 ----------
-     72939
+     72926
 
 PLAN_TABLE_OUTPUT
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -77,47 +77,47 @@ SELECT /*+ GATHER_PLAN_STATISTICS */ COUNT(*) FROM dba_objects
 
 Plan hash value: 3027739212
 
---------------------------------------------------------------------------------------------------------------------------------------------------
-| Id  | Operation                               | Name              | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
---------------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT                        |                   |      1 |        |      1 |00:00:00.18 |   20096 |       |       |          |
-|   1 |  SORT AGGREGATE                         |                   |      1 |      1 |      1 |00:00:00.18 |   20096 |       |       |          |
-|   2 |   VIEW                                  | DBA_OBJECTS       |      1 |  66450 |  72939 |00:00:00.26 |   20096 |       |       |          |
-|   3 |    UNION-ALL                            |                   |      1 |  66450 |  72939 |00:00:00.25 |   20096 |       |       |          |
-|*  4 |     FILTER                              |                   |      1 |        |  72939 |00:00:00.22 |   20096 |       |       |          |
-|*  5 |      HASH JOIN                          |                   |      1 |  72860 |  72939 |00:00:00.10 |    1295 |  2546K|  2546K| 1671K (0)|
-|   6 |       INDEX FULL SCAN                   | I_USER2           |      1 |    156 |    162 |00:00:00.01 |       1 |       |       |          |
-|*  7 |       HASH JOIN                         |                   |      1 |  72860 |  72939 |00:00:00.06 |    1294 |  1651K|  1651K| 1700K (0)|
-|   8 |        INDEX FULL SCAN                  | I_USER2           |      1 |    156 |    162 |00:00:00.01 |       1 |       |       |          |
-|*  9 |        TABLE ACCESS FULL                | OBJ$              |      1 |  72860 |  72939 |00:00:00.03 |    1293 |       |       |          |
-|  10 |      NESTED LOOPS                       |                   |   3437 |      1 |      0 |00:00:00.05 |   15599 |       |       |          |
-|  11 |       NESTED LOOPS                      |                   |   3437 |      1 |      0 |00:00:00.05 |   15599 |       |       |          |
-|  12 |        TABLE ACCESS BY INDEX ROWID      | IND$              |   3437 |      1 |   3437 |00:00:00.02 |    6938 |       |       |          |
-|* 13 |         INDEX UNIQUE SCAN               | I_IND1            |   3437 |      1 |   3437 |00:00:00.01 |    3496 |       |       |          |
-|* 14 |        TABLE ACCESS CLUSTER             | TAB$              |   3437 |      1 |      0 |00:00:00.03 |    8661 |       |       |          |
-|* 15 |       INDEX RANGE SCAN                  | I_OBJ1            |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 16 |      TABLE ACCESS CLUSTER               | TAB$              |   2624 |      1 |   2624 |00:00:00.02 |    3194 |       |       |          |
-|* 17 |       INDEX UNIQUE SCAN                 | I_OBJ#            |   2624 |      1 |   2624 |00:00:00.01 |     157 |       |       |          |
-|* 18 |      TABLE ACCESS BY INDEX ROWID        | SEQ$              |    303 |      1 |    303 |00:00:00.01 |       8 |       |       |          |
-|* 19 |       INDEX UNIQUE SCAN                 | I_SEQ1            |    303 |      1 |    303 |00:00:00.01 |       4 |       |       |          |
-|* 20 |      TABLE ACCESS BY INDEX ROWID BATCHED| USER_EDITIONING$  |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 21 |       INDEX RANGE SCAN                  | I_USER_EDITIONING |      0 |      2 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 22 |      TABLE ACCESS BY INDEX ROWID BATCHED| USER_EDITIONING$  |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 23 |       INDEX RANGE SCAN                  | I_USER_EDITIONING |      0 |      2 |      0 |00:00:00.01 |       0 |       |       |          |
-|  24 |      NESTED LOOPS SEMI                  |                   |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 25 |       INDEX SKIP SCAN                   | I_USER2           |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 26 |       INDEX RANGE SCAN                  | I_OBJ4            |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|  27 |     NESTED LOOPS                        |                   |      1 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|  28 |      INDEX FULL SCAN                    | I_LINK1           |      1 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
-|* 29 |      INDEX RANGE SCAN                   | I_USER2           |      0 |      1 |      0 |00:00:00.01 |       0 |       |       |          |
---------------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                               | Name              | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                        |                   |      1 |        |      1 |00:00:00.23 |   20068 |      2 |       |       |          |
+|   1 |  SORT AGGREGATE                         |                   |      1 |      1 |      1 |00:00:00.23 |   20068 |      2 |       |       |          |
+|   2 |   VIEW                                  | DBA_OBJECTS       |      1 |  66450 |  72926 |00:00:00.32 |   20068 |      2 |       |       |          |
+|   3 |    UNION-ALL                            |                   |      1 |  66450 |  72926 |00:00:00.30 |   20068 |      2 |       |       |          |
+|*  4 |     FILTER                              |                   |      1 |        |  72926 |00:00:00.27 |   20068 |      2 |       |       |          |
+|*  5 |      HASH JOIN                          |                   |      1 |  72860 |  72926 |00:00:00.13 |    1295 |      0 |  2546K|  2546K| 1681K (0)|
+|   6 |       INDEX FULL SCAN                   | I_USER2           |      1 |    156 |    157 |00:00:00.01 |       1 |      0 |       |       |          |
+|*  7 |       HASH JOIN                         |                   |      1 |  72860 |  72926 |00:00:00.09 |    1294 |      0 |  1651K|  1651K| 1688K (0)|
+|   8 |        INDEX FULL SCAN                  | I_USER2           |      1 |    156 |    157 |00:00:00.01 |       1 |      0 |       |       |          |
+|*  9 |        TABLE ACCESS FULL                | OBJ$              |      1 |  72860 |  72926 |00:00:00.05 |    1293 |      0 |       |       |          |
+|  10 |      NESTED LOOPS                       |                   |   3431 |      1 |      0 |00:00:00.06 |   15575 |      0 |       |       |          |
+|  11 |       NESTED LOOPS                      |                   |   3431 |      1 |      0 |00:00:00.05 |   15575 |      0 |       |       |          |
+|  12 |        TABLE ACCESS BY INDEX ROWID      | IND$              |   3431 |      1 |   3431 |00:00:00.02 |    6926 |      0 |       |       |          |
+|* 13 |         INDEX UNIQUE SCAN               | I_IND1            |   3431 |      1 |   3431 |00:00:00.01 |    3490 |      0 |       |       |          |
+|* 14 |        TABLE ACCESS CLUSTER             | TAB$              |   3431 |      1 |      0 |00:00:00.03 |    8649 |      0 |       |       |          |
+|* 15 |       INDEX RANGE SCAN                  | I_OBJ1            |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 16 |      TABLE ACCESS CLUSTER               | TAB$              |   2621 |      1 |   2621 |00:00:00.02 |    3190 |      0 |       |       |          |
+|* 17 |       INDEX UNIQUE SCAN                 | I_OBJ#            |   2621 |      1 |   2621 |00:00:00.01 |     157 |      0 |       |       |          |
+|* 18 |      TABLE ACCESS BY INDEX ROWID        | SEQ$              |    302 |      1 |    302 |00:00:00.01 |       8 |      2 |       |       |          |
+|* 19 |       INDEX UNIQUE SCAN                 | I_SEQ1            |    302 |      1 |    302 |00:00:00.01 |       4 |      0 |       |       |          |
+|* 20 |      TABLE ACCESS BY INDEX ROWID BATCHED| USER_EDITIONING$  |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 21 |       INDEX RANGE SCAN                  | I_USER_EDITIONING |      0 |      2 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 22 |      TABLE ACCESS BY INDEX ROWID BATCHED| USER_EDITIONING$  |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 23 |       INDEX RANGE SCAN                  | I_USER_EDITIONING |      0 |      2 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|  24 |      NESTED LOOPS SEMI                  |                   |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 25 |       INDEX SKIP SCAN                   | I_USER2           |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 26 |       INDEX RANGE SCAN                  | I_OBJ4            |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|  27 |     NESTED LOOPS                        |                   |      1 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|  28 |      INDEX FULL SCAN                    | I_LINK1           |      1 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+|* 29 |      INDEX RANGE SCAN                   | I_USER2           |      0 |      1 |      0 |00:00:00.01 |       0 |      0 |       |       |          |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Predicate Information (identified by operation id):
 ---------------------------------------------------
 
-   4 - filter(((("O"."TYPE#"<>1 AND "O"."TYPE#"<>2 AND "O"."TYPE#"<>6) OR ("O"."TYPE#"=1 AND  IS NULL) OR ("O"."TYPE#"=2 AND =1) OR
-              ("O"."TYPE#"=6 AND =1)) AND (BITAND("U"."SPARE1",16)=0 OR BITAND("O"."FLAGS",1048576)=1048576 OR ("O"."TYPE#"<>88 AND  IS NULL) OR ( IS
-              NOT NULL AND ((SYS_CONTEXT('userenv','current_edition_name')='ORA$BASE' AND "U"."TYPE#"<>2) OR ("U"."TYPE#"=2 AND
+   4 - filter(((("O"."TYPE#"<>1 AND "O"."TYPE#"<>2 AND "O"."TYPE#"<>6) OR ("O"."TYPE#"=1 AND  IS NULL) OR ("O"."TYPE#"=2 AND =1) OR ("O"."TYPE#"=6
+              AND =1)) AND (BITAND("U"."SPARE1",16)=0 OR BITAND("O"."FLAGS",1048576)=1048576 OR ("O"."TYPE#"<>88 AND  IS NULL) OR ( IS NOT NULL AND
+              ((SYS_CONTEXT('userenv','current_edition_name')='ORA$BASE' AND "U"."TYPE#"<>2) OR ("U"."TYPE#"=2 AND
               "U"."SPARE2"=TO_NUMBER(SYS_CONTEXT('userenv','current_edition_id'))) OR  IS NOT NULL)))))
    5 - access("O"."SPARE3"="U"."USER#")
    7 - access("O"."OWNER#"="U"."USER#")
@@ -148,11 +148,8 @@ Note
 
 USERNAME                       ACCOUNT_STATUS       PROFILE
 ------------------------------ -------------------- --------------------
-ADM_SHOP                       OPEN                 PROFIL_APPLI
 PDBADMIN                       OPEN                 DEFAULT
 SHOP                           OPEN                 DEFAULT
 SYS                            OPEN                 DEFAULT
 SYSRAC                         OPEN                 DEFAULT
 SYSTEM                         OPEN                 DEFAULT
-USR_OPERATEUR                  OPEN                 PROFIL_APPLI
-USR_REPORTING                  OPEN                 PROFIL_APPLI
