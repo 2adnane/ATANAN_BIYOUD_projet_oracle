@@ -221,14 +221,15 @@ Une ligne par modification : index, réécriture, collecte de statistiques, chan
 
 | Étape | Horodatage | SCN | Comptages / remarque |
 |---|---|---|---|
-| T0 — export | | | |
-| Nouvelles commandes après T0 | | | nombre = **5** (15 lignes), saisies par USR_OPERATEUR |
-| T1 — suppression (compte ADM_SHOP) | | | mois supprimé = **mars 2025** |
-| Début restauration | | | |
-| Fin restauration (RTO = fin − début) | | | |
-
+| T0 — export | 2026-12-22 00:41:38 | 2153451 | sauvegarde Data Pump du schéma SHOP (durée 80,8 s) ; 200 000 commandes, 643 662 lignes |
+| Nouvelles commandes après T0 | 2026-12-22 00:42:58 → 00:43:01 | | nombre = **5** (15 lignes, 5 103,25), saisies par USR_OPERATEUR (commandes 200001 à 200005) |
+| T1 — suppression (compte ADM_SHOP) | 2026-12-22 00:43:01 | 2161032 | mois supprimé = **mars 2025** : 6 150 commandes, 19 854 lignes ; après incident : 193 855 commandes, 623 823 lignes |
+| Début restauration | 2026-12-22 00:43:04 | 2161205 | AS OF SCN : mars 2025 retrouvé à l'identique (6 150 / 19 854 / 11 080 066,7) |
+| Fin restauration (RTO = fin − début) | 2026-12-22 00:44:10 | 2171070 | **RTO = 66,1 s** ; après restauration : 200 000 commandes, 643 662 lignes, 35 contraintes ENABLED VALIDATED, 0 orpheline |
 ---
 
+**RPO** : fenêtre T1 − T0 = 83,1 s ; données perdues = 5 commandes et 15 lignes (saisies après T0, absentes de la sauvegarde). Un Flashback (AS OF) aurait évité la perte (RPO nul).
+**Audit (05c)** : ADM_SHOP retrouvé (DELETE sur LIGNES_COMMANDE puis COMMANDES, 00:43:01-02 UTC, poste du conteneur) ; coût de l'audit sur 10 000 lignes : +978 % en insertion ligne par ligne (10 000 traces, environ 7 Mo), 1 trace en une instruction (3 exécutions, machine de A, à confirmer).
 ## 8. Usage de l'IA générative
 
 À déclarer dans le rapport. Chacun doit pouvoir expliquer chaque ligne livrée.
