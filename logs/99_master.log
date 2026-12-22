@@ -10,7 +10,7 @@ Version 23.26.4.0.0
 
 DEBUT                                                                                                                                                                                                   
 -------------------                                                                                                                                                                                     
-2026-12-19 21:57:43                                                                                                                                                                                     
+2026-12-22 11:49:43                                                                                                                                                                                     
 
                                                                                                                                                                                                         
                                                                                                                                                                                                         
@@ -22,13 +22,19 @@ DEBUT
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-0.0 environnement et droits         7.4
+0.0 environnement et droits         8.1
 
 >>> ÉTAPE 0.1 remise a zero  (@00_reset.sql -)
 
 
 
 === 00_reset : début ===
+OK     : NOAUDIT POLICY POL_SUPPR_COMMANDES
+OK     : NOAUDIT POLICY POL_MODIF_PRIX
+OK     : NOAUDIT POLICY POL_ECHECS_CONNEXION
+OK     : DROP AUDIT POLICY POL_ECHECS_CONNEXION
+OK     : DROP AUDIT POLICY POL_SUPPR_COMMANDES
+OK     : DROP AUDIT POLICY POL_MODIF_PRIX
 OK     : DROP USER USR_OPERATEUR CASCADE
 OK     : DROP USER USR_REPORTING CASCADE
 OK     : DROP USER ADM_SHOP CASCADE
@@ -37,7 +43,7 @@ OK     : DROP USER SHOP CASCADE
 OK     : DROP ROLE ROLE_OPERATEUR
 OK     : DROP ROLE ROLE_REPORTING
 OK     : DROP PROFILE PROFIL_APPLI CASCADE
-absent : DROP DIRECTORY DP_SHOP
+OK     : DROP DIRECTORY DP_SHOP
 OK     : DROP TABLESPACE TS_SHOP INCLUDING CONTENTS AND DATAFILES
 === Contrôle : il ne doit rester aucun objet du projet ===
 
@@ -47,7 +53,7 @@ no rows selected
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-0.1 remise a zero                  13.5
+0.1 remise a zero                  14.7
 
 >>> ÉTAPE 1.0 tablespace et SHOP  (@00_env_admin.sql -)
 
@@ -56,7 +62,7 @@ ETAPE                           DUREE_S
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-1.0 tablespace et SHOP             31.0
+1.0 tablespace et SHOP              7.6
 
 >>> ÉTAPE 1.1 schema  (@01_schema.sql -)
 
@@ -65,7 +71,7 @@ ETAPE                           DUREE_S
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-1.1 schema                          0.6
+1.1 schema                          6.5
 
 >>> ÉTAPE 1.2 tests des contraintes  (@01b_tests_contraintes.sql -)
 
@@ -80,12 +86,16 @@ Session altered.
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-1.2 tests des contraintes           0.3
+1.2 tests des contraintes           0.6
 
 >>> ÉTAPE 1.3 chargement des donnees  (@02_chargement.sql 100)
 
 
 
+
+Session altered.
+
+Elapsed: 00:00:00.00
 
 Session altered.
 
@@ -95,13 +105,9 @@ Session altered.
 
 Elapsed: 00:00:00.00
 
-Session altered.
-
-Elapsed: 00:00:00.00
-
 ETAPE                           DUREE_S
 ------------------------------ --------
-1.3 chargement des donnees        140.7
+1.3 chargement des donnees        160.6
 
 >>> ÉTAPE 1.4 verif. distributions  (@02b_verif_distributions.sql -)
 
@@ -116,7 +122,16 @@ Session altered.
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-1.4 verif. distributions            1.2
+1.4 verif. distributions            1.4
+
+>>> ÉTAPE 1.5 espace apres chargement  (@08_espace.sql APRES_CHARGEMENT)
+
+
+
+
+ETAPE                           DUREE_S
+------------------------------ --------
+1.5 espace apres chargement         2.7
 
 >>> ÉTAPE 3.0 outil de mesure v2  (@07_mesures_outils.sql SHOP)
 
@@ -180,7 +195,7 @@ Session altered.
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-3.0 outil de mesure v2              0.8
+3.0 outil de mesure v2              1.7
 
 >>> ÉTAPE 2.2 roles, vues, comptes  (@03_acces.sql -)
 
@@ -189,7 +204,7 @@ ETAPE                           DUREE_S
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-2.2 roles, vues, comptes            1.7
+2.2 roles, vues, comptes            4.1
 
 >>> ÉTAPE 4.1 comptes, PII, injection  (@05a_comptes_pii_injection.sql -)
 
@@ -198,7 +213,34 @@ ETAPE                           DUREE_S
 
 ETAPE                           DUREE_S
 ------------------------------ --------
-4.1 comptes, PII, injection         7.8
+4.1 comptes, PII, injection        11.1
+
+>>> ÉTAPE 4.2 audit unifie  (@05b_audit.sql -)
+
+
+
+
+ETAPE                           DUREE_S
+------------------------------ --------
+4.2 audit unifie                    7.1
+
+>>> ÉTAPE 3.x index retenus (gel)  (@06z_index_retenus.sql -)
+
+
+
+
+ETAPE                           DUREE_S
+------------------------------ --------
+3.x index retenus (gel)             5.2
+
+>>> ÉTAPE 3.y espace apres optim.  (@08_espace.sql APRES_OPTIMISATION)
+
+
+
+
+ETAPE                           DUREE_S
+------------------------------ --------
+3.y espace apres optim.             1.2
 
 ######################################################################
 # CONTRÔLES FINAUX
@@ -211,10 +253,10 @@ Session altered.
 OBJECT_TYPE          STATUS             NB
 -------------------- -------- ------------
 FUNCTION             VALID               2
-INDEX                VALID              11
+INDEX                VALID              12
 PROCEDURE            VALID               5
 SEQUENCE             VALID               5
-TABLE                VALID               7
+TABLE                VALID               8
 VIEW                 VALID               4
 
 6 rows selected.
@@ -255,11 +297,11 @@ CS_LIGNES             1381898684392104      1381898684392104 OK
 
 TABLE_NAME             NUM_ROWS ANALYSEE
 ------------------ ------------ ----------------
-CATEGORIES                   30 2026-12-19 22:00
-CLIENTS                   20000 2026-12-19 22:00
-COMMANDES                200000 2026-12-19 22:00
-LIGNES_COMMANDE          643662 2026-12-19 22:00
-PRODUITS                   5000 2026-12-19 22:00
+CATEGORIES                   30 2026-12-22 11:52
+CLIENTS                   20000 2026-12-22 11:52
+COMMANDES                200000 2026-12-22 11:52
+LIGNES_COMMANDE          643662 2026-12-22 11:52
+PRODUITS                   5000 2026-12-22 11:52
 
 5 rows selected.
 
@@ -271,14 +313,15 @@ CATEGORIES         PK_CATEGORIES              ID_CATEGORIE
 CATEGORIES         UQ_CATEGORIES_LIBELLE      LIBELLE
 CLIENTS            PK_CLIENTS                 ID_CLIENT
 CLIENTS            UQ_CLIENTS_EMAIL           EMAIL
-COMMANDES          IX_COMMANDES_CLIENT        ID_CLIENT
+COMMANDES          IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE
 COMMANDES          PK_COMMANDES               ID_COMMANDE
+ESPACE_RELEVES     PK_ESPACE_RELEVES          RELEVE, SEGMENT_NAME
 LIGNES_COMMANDE    IX_LIGNES_PRODUIT          ID_PRODUIT
 LIGNES_COMMANDE    PK_LIGNES                  ID_COMMANDE, ID_PRODUIT
 PRODUITS           IX_PRODUITS_CATEGORIE      ID_CATEGORIE
 PRODUITS           PK_PRODUITS                ID_PRODUIT
 
-10 rows selected.
+11 rows selected.
 
 ===== C6. Moindre privilège =====
 -- Privilèges système de SHOP (attendu : aucune ligne)
@@ -300,15 +343,21 @@ USR_REPORTING    OPEN             PROFIL_APPLI   PASSWORD
 
 4 rows selected.
 
-===== C7. Politiques d'audit actives (partie 4.2, à compléter par A) =====
+===== C7. Politiques d'audit actives (attendu : POL_ECHECS_CONNEXION, POL_MODIF_PRIX, POL_SUPPR_COMMANDES) =====
 
-no rows selected
+POLICY_NAME                    ENABLED_OPTION   ENTITY_NAM
+------------------------------ ---------------- ----------
+POL_SUPPR_COMMANDES            BY USER          ALL USERS
+POL_MODIF_PRIX                 BY USER          ALL USERS
+POL_ECHECS_CONNEXION           BY USER          ALL USERS
+
+3 rows selected.
 
 ===== Durée totale =====
 
 FIN                 DUREE_TOTALE_S
 ------------------- --------------
-2026-12-19 22:01:11            208
+2026-12-22 11:53:38          235.2
 
 99_master terminé. Relire logs/99_master.log : C1 sans INVALID, C3 tout OK,
 C6 sans ligne pour SHOP et pour les privilèges ANY.

@@ -25,8 +25,9 @@
 --             -> V2 = V1 + index composite IX_COMMANDES_CLIENT_DATE
 --   R3 : BASE -> V1 réécriture (classer les produits AVANT de joindre PRODUITS)
 --             -> V2 = V1 + index IX_COMMANDES_DATE_STATUT (celui testé pour R2, D-05/D-22)
--- Fin du script : les deux index d'essai sont SUPPRIMÉS. Les index conservés sont
--- créés par 06z_index_retenus.sql après la décision commune (gel des index).
+-- Début : schéma d'origine (index d'essai supprimés, IX_COMMANDES_CLIENT présent).
+-- Fin : les index d'essai sont supprimés, puis 06z_index_retenus.sql réapplique
+-- les index retenus au gel : la base retrouve son état final.
 -- ============================================================================
 ALTER SESSION SET CONTAINER = FREEPDB1;
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -39,6 +40,16 @@ DELETE FROM shop.mesures WHERE requete IN ('R1', 'R3');
 COMMIT;
 DROP INDEX IF EXISTS shop.ix_commandes_client_date;
 DROP INDEX IF EXISTS shop.ix_commandes_date_statut;
+PROMPT -- Schéma d'ORIGINE pour les références : si le gel des index (06z) a retiré
+PROMPT -- IX_COMMANDES_CLIENT, on le recrée le temps des mesures.
+BEGIN
+  FOR x IN (SELECT 1 FROM dual WHERE NOT EXISTS
+             (SELECT 1 FROM dba_indexes WHERE owner = 'SHOP' AND index_name = 'IX_COMMANDES_CLIENT')) LOOP
+    EXECUTE IMMEDIATE 'CREATE INDEX shop.ix_commandes_client ON shop.commandes (id_client)';
+    DBMS_OUTPUT.PUT_LINE('IX_COMMANDES_CLIENT recréé pour les mesures de référence');
+  END LOOP;
+END;
+/
 
 COLUMN table_name FORMAT A18
 COLUMN index_name FORMAT A26
@@ -664,3 +675,5 @@ PROMPT  * Un essai sans gain ou un compromis doit être documenté (sujet 3.2) :
 PROMPT    R2 en fournit déjà un (index non retenu), R3 peut en fournir un autre.
 
 SPOOL OFF
+PROMPT ===== Fin : réapplication des index retenus (gel, 06z) =====
+@@06z_index_retenus.sql

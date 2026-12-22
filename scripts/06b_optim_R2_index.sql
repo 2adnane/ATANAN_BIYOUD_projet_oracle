@@ -40,6 +40,17 @@ PROMPT ===== 0. Remise à l'état de départ (script relançable) =====
 DELETE FROM shop.mesures WHERE requete IN ('R2', 'LOT');
 COMMIT;
 DROP INDEX IF EXISTS shop.ix_commandes_date_statut;
+PROMPT -- Schéma d'ORIGINE pour les références : on retire l'index retenu pour R1
+PROMPT -- (06z) et on recrée IX_COMMANDES_CLIENT s'il a été remplacé.
+DROP INDEX IF EXISTS shop.ix_commandes_client_date;
+BEGIN
+  FOR x IN (SELECT 1 FROM dual WHERE NOT EXISTS
+             (SELECT 1 FROM dba_indexes WHERE owner = 'SHOP' AND index_name = 'IX_COMMANDES_CLIENT')) LOOP
+    EXECUTE IMMEDIATE 'CREATE INDEX shop.ix_commandes_client ON shop.commandes (id_client)';
+    DBMS_OUTPUT.PUT_LINE('IX_COMMANDES_CLIENT recréé pour les mesures de référence');
+  END LOOP;
+END;
+/
 
 PROMPT ######################################################################
 PROMPT # 1. RÉFÉRENCE (BASE) — avant toute optimisation
@@ -651,4 +662,6 @@ SELECT requete, version, parametres, nb_runs, temps_median_ms, temps_min_ms, tem
   FROM shop.v_mesures_mediane WHERE requete = 'R2' ORDER BY parametres, version;
 
 SPOOL OFF
+PROMPT ===== Fin : réapplication des index retenus (gel, 06z) =====
+@@06z_index_retenus.sql
 PROMPT Sortie enregistrée dans logs/06b_optim_R2_index.log

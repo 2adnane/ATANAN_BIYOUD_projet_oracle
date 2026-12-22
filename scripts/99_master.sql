@@ -66,9 +66,9 @@ SELECT TO_CHAR(LOCALTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS.FF3') AS m_debut_col FROM 
 @@99m_etape.sql "4.1 comptes, PII, injection"   05a_comptes_pii_injection.sql  -
 @@99m_etape.sql "4.2 audit unifie"             05b_audit.sql                  -
 
--- À AJOUTER quand les scripts seront livrés (décommenter) :
--- @@99m_etape.sql "3.x index retenus (gel)"     06z_index_retenus.sql          -
--- @@99m_etape.sql "3.y espace apres optim."     08_espace.sql                  APRES_OPTIMISATION
+-- Gel des index (D-29) puis relevé d'espace après optimisation :
+@@99m_etape.sql "3.x index retenus (gel)"      06z_index_retenus.sql          -
+@@99m_etape.sql "3.y espace apres optim."      08_espace.sql                  APRES_OPTIMISATION
 
 -- ----------------------------------------------------------------------------
 -- Contrôles finaux (preuve que la base reconstruite est conforme)

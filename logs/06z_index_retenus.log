@@ -1,0 +1,27 @@
+===== Décisions appliquées =====
+IX_COMMANDES_DATE_STATUT  : N
+IX_COMMANDES_CLIENT_DATE  : O
+remplacer IX_COMMANDES_CLIENT : O
+inchangé  : IX_COMMANDES_DATE_STATUT (absent)
+créé      : IX_COMMANDES_CLIENT_DATE
+supprimé  : IX_COMMANDES_CLIENT
+
+PL/SQL procedure successfully completed.
+
+===== Index de COMMANDES après le gel =====
+
+INDEX_NAME                 COLONNES                                      TAILLE_MO
+-------------------------- --------------------------------------------- ---------
+IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE              7.00
+PK_COMMANDES               ID_COMMANDE                                        4.00
+
+2 rows selected.
+
+===== Clé étrangère COMMANDES.ID_CLIENT toujours couverte par un index (attendu : 1 ou plus) =====
+
+INDEX_AVEC_ID_CLIENT_EN_TETE
+----------------------------
+                           1
+
+1 row selected.
+

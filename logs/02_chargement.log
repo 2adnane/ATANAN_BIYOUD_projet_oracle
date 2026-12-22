@@ -4,17 +4,17 @@
 
 1 row selected.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.01
 Volumes : clients=     20000 produits=      5000 commandes=    200000 gros_clients=       200 produits_populaires=      1000
 ===== 0. Remise a vide (enfants d'abord) =====
 
 0 rows deleted.
 
-Elapsed: 00:00:00.03
+Elapsed: 00:00:00.01
 
 0 rows deleted.
 
-Elapsed: 00:00:00.03
+Elapsed: 00:00:00.01
 
 0 rows deleted.
 
@@ -26,7 +26,7 @@ Elapsed: 00:00:00.01
 
 0 rows deleted.
 
-Elapsed: 00:00:00.05
+Elapsed: 00:00:00.02
 
 Commit complete.
 
@@ -34,11 +34,11 @@ Elapsed: 00:00:00.00
 
 Table dropped.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.01
 
 Table dropped.
 
-Elapsed: 00:00:00.00
+Elapsed: 00:00:00.01
 
 Table dropped.
 
@@ -51,15 +51,15 @@ Elapsed: 00:00:00.00
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:00.12
+Elapsed: 00:00:00.03
 
 30 rows created.
 
-Elapsed: 00:00:00.05
+Elapsed: 00:00:00.03
 
 Commit complete.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.00
 ===== 2. Produits =====
 
 PL/SQL procedure successfully completed.
@@ -68,7 +68,7 @@ Elapsed: 00:00:00.01
 
 5000 rows created.
 
-Elapsed: 00:00:00.42
+Elapsed: 00:00:00.21
 
 Commit complete.
 
@@ -81,7 +81,7 @@ Elapsed: 00:00:00.00
 
 20000 rows created.
 
-Elapsed: 00:00:02.20
+Elapsed: 00:00:02.91
 
 Commit complete.
 
@@ -90,7 +90,7 @@ Elapsed: 00:00:00.00
 
 Table created.
 
-Elapsed: 00:00:00.86
+Elapsed: 00:00:00.36
 
 MOIS         POIDS       PART
 ------- ---------- ----------
@@ -121,7 +121,7 @@ MOIS         POIDS       PART
 
 24 rows selected.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.06
 ===== 5. Commandes : tirages aleatoires (table de travail) =====
 
 PL/SQL procedure successfully completed.
@@ -130,74 +130,74 @@ Elapsed: 00:00:00.00
 
 Table created.
 
-Elapsed: 00:00:06.58
+Elapsed: 00:00:06.80
 ===== 6. Commandes : insertion (id croissant avec la date) =====
 
 200000 rows created.
 
-Elapsed: 00:00:11.71
+Elapsed: 00:00:08.75
 
 Commit complete.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.03
 ===== 7. Lignes : tirage par commande (deterministe : ORA_HASH, graine 42) =====
 
 Table created.
 
-Elapsed: 00:00:01.40
+Elapsed: 00:00:00.96
 ===== 8. Lignes : produits candidats (80 pct sur les 20 pct populaires) =====
 
 Table created.
 
-Elapsed: 00:00:26.81
+Elapsed: 00:00:34.49
 ===== 9. Lignes : dedoublonnage + prix historique (85 a 105 pct du prix courant) =====
 
 643662 rows created.
 
-Elapsed: 00:01:10.43
+Elapsed: 00:00:39.27
 
 Commit complete.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.02
 ===== 10. Nettoyage des tables de travail =====
 
 Table dropped.
 
-Elapsed: 00:00:02.33
+Elapsed: 00:00:59.62
 
 Table dropped.
 
-Elapsed: 00:00:00.14
+Elapsed: 00:00:00.20
 
 Table dropped.
 
-Elapsed: 00:00:00.18
+Elapsed: 00:00:00.20
 
 Table dropped.
 
-Elapsed: 00:00:00.19
+Elapsed: 00:00:00.12
 ===== 11. Identites : repartir apres le plus grand id charge =====
 
 Table altered.
 
-Elapsed: 00:00:01.72
+Elapsed: 00:00:00.17
 
 Table altered.
 
-Elapsed: 00:00:00.07
+Elapsed: 00:00:00.04
 
 Table altered.
 
-Elapsed: 00:00:00.05
+Elapsed: 00:00:00.04
 
 Table altered.
 
-Elapsed: 00:00:00.09
+Elapsed: 00:00:00.03
 ===== 12. Statistiques de l'optimiseur =====
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:07.35
+Elapsed: 00:00:04.09
 ===== 13. Controles =====
 
 TBL                     NB
@@ -210,7 +210,7 @@ LIGNES_COMMANDE     643662
 
 5 rows selected.
 
-Elapsed: 00:00:00.10
+Elapsed: 00:00:00.08
 
 STATUT               NB        PCT
 ------------ ---------- ----------
@@ -222,7 +222,7 @@ EN_ATTENTE          966         .5
 
 5 rows selected.
 
-Elapsed: 00:00:00.08
+Elapsed: 00:00:00.05
 
 PREMIERE           DERNIERE
 ------------------ ------------------
@@ -230,7 +230,7 @@ PREMIERE           DERNIERE
 
 1 row selected.
 
-Elapsed: 00:00:00.10
+Elapsed: 00:00:00.03
 
 LIGNES_PAR_COMMANDE
 -------------------
@@ -238,7 +238,7 @@ LIGNES_PAR_COMMANDE
 
 1 row selected.
 
-Elapsed: 00:00:00.05
+Elapsed: 00:00:00.07
 
 CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL
 ------------------ ----------------------
@@ -246,7 +246,7 @@ CONTROLE_NB_LIGNES CONTROLE_MONTANT_TOTAL
 
 1 row selected.
 
-Elapsed: 00:00:00.18
+Elapsed: 00:00:00.11
 -- Sommes de controle (identiques d'une execution a l'autre = donnees reproductibles)
 
            CS_CLIENTS           CS_PRODUITS          CS_COMMANDES             CS_LIGNES
@@ -255,4 +255,4 @@ Elapsed: 00:00:00.18
 
 1 row selected.
 
-Elapsed: 00:00:00.67
+Elapsed: 00:00:01.61
