@@ -1,0 +1,724 @@
+===== 0. Remise à l'état de départ (script relançable) =====
+
+0 rows deleted.
+
+
+Commit complete.
+
+
+Index dropped.
+
+
+Index dropped.
+
+
+TABLE_NAME         INDEX_NAME                 COLONNES
+------------------ -------------------------- ---------------------------------------------
+COMMANDES          IX_COMMANDES_CLIENT        ID_CLIENT
+COMMANDES          PK_COMMANDES               ID_COMMANDE
+LIGNES_COMMANDE    IX_LIGNES_PRODUIT          ID_PRODUIT
+LIGNES_COMMANDE    PK_LIGNES                  ID_COMMANDE, ID_PRODUIT
+
+4 rows selected.
+
+######################################################################
+# R1 — HISTORIQUE CLIENT
+######################################################################
+===== R1.0 Diagnostic : données d'entrée =====
+-- Commandes de chaque client sur la période (le résultat est limité à 20)
+
+ ID_CLIENT COMMANDES_2025
+---------- --------------
+       201            513
+     18129              2
+
+2 rows selected.
+
+-- Qualité de l'index client : clustering factor proche du nombre de LIGNES
+-- (et non du nombre de blocs) = commandes d'un client dispersées dans la table
+
+INDEX_NAME                     BLEVEL LEAF_BLOCKS DISTINCT_KEYS CLUSTERING_FACTOR BLOCS_TABLE LIGNES_TABLE
+-------------------------- ---------- ----------- ------------- ----------------- ----------- ------------
+IX_COMMANDES_CLIENT                 1         521         19948            188193         874       200000
+PK_COMMANDES                        1         374        200000               803         874       200000
+
+2 rows selected.
+
+===== R1.1 R1_BASE — client 201 (gros client, 945 commandes au total) =====
+R1 / BASE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 5.937 ms, 3242 lectures logiques, 20 lignes
+Plan prêt : sql_id=b2x3tyfskqhrt [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  b2x3tyfskqhrt, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R1_BASE */ c.id_commande,
+c.date_commande, c.statut,        SUM(l.quantite * l.prix_unitaire) AS
+montant   FROM shop.commandes c   JOIN shop.lignes_commande l ON
+l.id_commande = c.id_commande  WHERE c.id_client = :id_client    AND
+c.date_commande >= :date_debut    AND c.date_commande <  :date_fin
+GROUP BY c.id_commande, c.date_commande, c.statut  ORDER BY
+c.date_commande DESC, c.id_commande DESC  FETCH FIRST 20 ROWS ONLY /*
+p: date_debut=2025-01-01;date_fin=2026-01-01;id_client=201 */
+
+Plan hash value: 2195296326
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                 | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                          |                     |      1 |        |     20 |00:00:00.01 |    3242 |       |       |          |
+|*  1 |  COUNT STOPKEY                            |                     |      1 |        |     20 |00:00:00.01 |    3242 |       |       |          |
+|   2 |   VIEW                                    |                     |      1 |     16 |     20 |00:00:00.01 |    3242 |       |       |          |
+|*  3 |    SORT GROUP BY STOPKEY                  |                     |      1 |     16 |     20 |00:00:00.01 |    3242 |  6144 |  6144 | 6144  (0)|
+|*  4 |     FILTER                                |                     |      1 |        |   1651 |00:00:00.04 |    3242 |       |       |          |
+|   5 |      NESTED LOOPS                         |                     |      1 |     16 |   1651 |00:00:00.04 |    3242 |       |       |          |
+|   6 |       NESTED LOOPS                        |                     |      1 |     16 |   1651 |00:00:00.01 |    1599 |       |       |          |
+|*  7 |        TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |    513 |00:00:00.01 |     567 |       |       |          |
+|*  8 |         INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |    945 |00:00:00.01 |       5 |       |       |          |
+|*  9 |        INDEX RANGE SCAN                   | PK_LIGNES           |    513 |      3 |   1651 |00:00:00.01 |    1032 |       |       |          |
+|  10 |       TABLE ACCESS BY INDEX ROWID         | LIGNES_COMMANDE     |   1651 |      3 |   1651 |00:00:00.01 |    1643 |       |       |          |
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (NUMBER): 201
+   2 - (DATE): 01/01/2025 00:00:00
+   3 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=20)
+   3 - filter(ROWNUM<=20)
+   4 - filter(:DATE_FIN>:DATE_DEBUT)
+   7 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN))
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT)
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+
+===== R1.1 R1_BASE — client 18129 (client typique, mediane = 5 commandes) =====
+R1 / BASE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane 1.032 ms, 17 lectures logiques, 2 lignes
+Plan prêt : sql_id=0zgvnctjh7knd [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  0zgvnctjh7knd, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R1_BASE */ c.id_commande,
+c.date_commande, c.statut,        SUM(l.quantite * l.prix_unitaire) AS
+montant   FROM shop.commandes c   JOIN shop.lignes_commande l ON
+l.id_commande = c.id_commande  WHERE c.id_client = :id_client    AND
+c.date_commande >= :date_debut    AND c.date_commande <  :date_fin
+GROUP BY c.id_commande, c.date_commande, c.statut  ORDER BY
+c.date_commande DESC, c.id_commande DESC  FETCH FIRST 20 ROWS ONLY /*
+p: date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129 */
+
+Plan hash value: 2195296326
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                 | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                          |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |
+|*  1 |  COUNT STOPKEY                            |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |
+|   2 |   VIEW                                    |                     |      1 |     16 |      2 |00:00:00.01 |      17 |       |       |          |
+|*  3 |    SORT GROUP BY STOPKEY                  |                     |      1 |     16 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|
+|*  4 |     FILTER                                |                     |      1 |        |      4 |00:00:00.01 |      17 |       |       |          |
+|   5 |      NESTED LOOPS                         |                     |      1 |     16 |      4 |00:00:00.01 |      17 |       |       |          |
+|   6 |       NESTED LOOPS                        |                     |      1 |     16 |      4 |00:00:00.01 |      13 |       |       |          |
+|*  7 |        TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       7 |       |       |          |
+|*  8 |         INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |      5 |00:00:00.01 |       2 |       |       |          |
+|*  9 |        INDEX RANGE SCAN                   | PK_LIGNES           |      2 |      3 |      4 |00:00:00.01 |       6 |       |       |          |
+|  10 |       TABLE ACCESS BY INDEX ROWID         | LIGNES_COMMANDE     |      4 |      3 |      4 |00:00:00.01 |       4 |       |       |          |
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (NUMBER): 18129
+   2 - (DATE): 01/01/2025 00:00:00
+   3 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=20)
+   3 - filter(ROWNUM<=20)
+   4 - filter(:DATE_FIN>:DATE_DEBUT)
+   7 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN))
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT)
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+
+######################################################################
+# R1 ESSAI V1 — RÉÉCRITURE : choisir les 20 commandes AVANT d'agréger
+#   BASE agrège les lignes de TOUTES les commandes du client sur 12 mois,
+#   puis garde les 20 plus récentes. V1 trie d'abord les commandes (table
+#   COMMANDES seule), garde 20 identifiants, puis lit leurs seules lignes.
+#   Seule modification : le texte SQL (aucun index ajouté).
+#   Hypothèse d'équivalence : chaque commande a au moins une ligne (vérifiée
+#   ci-dessous par les deux MINUS ; elle l'est aussi par 02b).
+######################################################################
+===== R1.2 R1_V1 — client 201 (gros client, 945 commandes au total) =====
+R1 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 4.633 ms, 677 lectures logiques, 20 lignes
+Plan prêt : sql_id=fq86wy7b3aa5v [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  fq86wy7b3aa5v, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R1_V1 */ c.id_commande,
+c.date_commande, c.statut,        SUM(l.quantite * l.prix_unitaire) AS
+montant   FROM (SELECT id_commande, date_commande, statut
+FROM shop.commandes          WHERE id_client = :id_client
+AND date_commande >= :date_debut            AND date_commande <
+:date_fin          ORDER BY date_commande DESC, id_commande DESC
+  FETCH FIRST 20 ROWS ONLY) c   JOIN shop.lignes_commande l ON
+l.id_commande = c.id_commande  GROUP BY c.id_commande, c.date_commande,
+c.statut  ORDER BY c.date_commande DESC, c.id_commande DESC /* p:
+date_debut=2025-01-01;date_fin=2026-01-01;id_client=201 */
+
+Plan hash value: 3213351605
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                   | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                            |                     |      1 |        |     20 |00:00:00.01 |     677 |       |       |          |
+|   1 |  SORT GROUP BY                              |                     |      1 |     16 |     20 |00:00:00.01 |     677 |  2048 |  2048 | 2048  (0)|
+|   2 |   NESTED LOOPS                              |                     |      1 |     16 |     69 |00:00:00.01 |     677 |       |       |          |
+|   3 |    NESTED LOOPS                             |                     |      1 |     16 |     69 |00:00:00.01 |     609 |       |       |          |
+|   4 |     VIEW                                    |                     |      1 |      5 |     20 |00:00:00.01 |     567 |       |       |          |
+|*  5 |      COUNT STOPKEY                          |                     |      1 |        |     20 |00:00:00.01 |     567 |       |       |          |
+|   6 |       VIEW                                  |                     |      1 |      5 |     20 |00:00:00.01 |     567 |       |       |          |
+|*  7 |        SORT ORDER BY STOPKEY                |                     |      1 |      5 |     20 |00:00:00.01 |     567 |  4096 |  4096 | 4096  (0)|
+|*  8 |         FILTER                              |                     |      1 |        |    513 |00:00:00.01 |     567 |       |       |          |
+|*  9 |          TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |    513 |00:00:00.01 |     567 |       |       |          |
+|* 10 |           INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |    945 |00:00:00.01 |       5 |       |       |          |
+|* 11 |     INDEX RANGE SCAN                        | PK_LIGNES           |     20 |      3 |     69 |00:00:00.01 |      42 |       |       |          |
+|  12 |    TABLE ACCESS BY INDEX ROWID              | LIGNES_COMMANDE     |     69 |      3 |     69 |00:00:00.01 |      68 |       |       |          |
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (NUMBER): 201
+   2 - (DATE): 01/01/2025 00:00:00
+   3 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - filter(ROWNUM<=20)
+   7 - filter(ROWNUM<=20)
+   8 - filter(:DATE_FIN>:DATE_DEBUT)
+   9 - filter(("DATE_COMMANDE">=:DATE_DEBUT AND "DATE_COMMANDE"<:DATE_FIN))
+  10 - access("ID_CLIENT"=:ID_CLIENT)
+  11 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+
+===== R1.2 R1_V1 — client 18129 (client typique, mediane = 5 commandes) =====
+R1 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane .931 ms, 17 lectures logiques, 2 lignes
+Plan prêt : sql_id=gj9s3091rd0z6 [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  gj9s3091rd0z6, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R1_V1 */ c.id_commande,
+c.date_commande, c.statut,        SUM(l.quantite * l.prix_unitaire) AS
+montant   FROM (SELECT id_commande, date_commande, statut
+FROM shop.commandes          WHERE id_client = :id_client
+AND date_commande >= :date_debut            AND date_commande <
+:date_fin          ORDER BY date_commande DESC, id_commande DESC
+  FETCH FIRST 20 ROWS ONLY) c   JOIN shop.lignes_commande l ON
+l.id_commande = c.id_commande  GROUP BY c.id_commande, c.date_commande,
+c.statut  ORDER BY c.date_commande DESC, c.id_commande DESC /* p:
+date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129 */
+
+Plan hash value: 3213351605
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                                   | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                            |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |
+|   1 |  SORT GROUP BY                              |                     |      1 |     16 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|
+|   2 |   NESTED LOOPS                              |                     |      1 |     16 |      4 |00:00:00.01 |      17 |       |       |          |
+|   3 |    NESTED LOOPS                             |                     |      1 |     16 |      4 |00:00:00.01 |      13 |       |       |          |
+|   4 |     VIEW                                    |                     |      1 |      5 |      2 |00:00:00.01 |       7 |       |       |          |
+|*  5 |      COUNT STOPKEY                          |                     |      1 |        |      2 |00:00:00.01 |       7 |       |       |          |
+|   6 |       VIEW                                  |                     |      1 |      5 |      2 |00:00:00.01 |       7 |       |       |          |
+|*  7 |        SORT ORDER BY STOPKEY                |                     |      1 |      5 |      2 |00:00:00.01 |       7 |  2048 |  2048 | 2048  (0)|
+|*  8 |         FILTER                              |                     |      1 |        |      2 |00:00:00.01 |       7 |       |       |          |
+|*  9 |          TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       7 |       |       |          |
+|* 10 |           INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |      5 |00:00:00.01 |       2 |       |       |          |
+|* 11 |     INDEX RANGE SCAN                        | PK_LIGNES           |      2 |      3 |      4 |00:00:00.01 |       6 |       |       |          |
+|  12 |    TABLE ACCESS BY INDEX ROWID              | LIGNES_COMMANDE     |      4 |      3 |      4 |00:00:00.01 |       4 |       |       |          |
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (NUMBER): 18129
+   2 - (DATE): 01/01/2025 00:00:00
+   3 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - filter(ROWNUM<=20)
+   7 - filter(ROWNUM<=20)
+   8 - filter(:DATE_FIN>:DATE_DEBUT)
+   9 - filter(("DATE_COMMANDE">=:DATE_DEBUT AND "DATE_COMMANDE"<:DATE_FIN))
+  10 - access("ID_CLIENT"=:ID_CLIENT)
+  11 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+
+===== R1.3 Équivalence BASE / V1 (deux MINUS croisés, les deux clients) =====
+--- client 201 (gros client, 945 commandes au total)
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+--- client 18129 (client typique, mediane = 5 commandes)
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+######################################################################
+# R1 ESSAI V2 — INDEX COMPOSITE sur la version V1
+#   Seule modification : création de IX_COMMANDES_CLIENT_DATE
+#   Ordre des colonnes (sujet 3.2 : égalité, puis plage et tri) :
+#     1. id_client      : prédicat d'ÉGALITÉ -> en tête, il isole le client
+#     2. date_commande  : PLAGE + TRI décroissant -> l'index est parcouru à
+#                         l'envers, déjà trié, et s'arrête après 20 entrées
+#                         (plus de tri ni de lecture des 12 mois)
+#     3. id_commande    : départage du tri ET colonne lue ensuite pour joindre
+#                         LIGNES_COMMANDE -> pas besoin de lire la table pour
+#                         trier ; seul le statut oblige à visiter 20 lignes.
+#   Bonus attendu : commençant par id_client, il peut remplacer
+#   IX_COMMANDES_CLIENT (index de la clé étrangère) -> à trancher au gel.
+######################################################################
+
+Index created.
+
+
+SEGMENT_NAME                TAILLE_MO     BLOCKS
+-------------------------- ---------- ----------
+COMMANDES                           7        896
+IX_COMMANDES_CLIENT                 5        640
+IX_COMMANDES_CLIENT_DATE            7        896
+
+3 rows selected.
+
+
+INDEX_NAME                     BLEVEL LEAF_BLOCKS CLUSTERING_FACTOR
+-------------------------- ---------- ----------- -----------------
+IX_COMMANDES_CLIENT                 1         521            188193
+IX_COMMANDES_CLIENT_DATE            2         781            188193
+
+2 rows selected.
+
+===== R1.4 R1_V2 — client 201 (gros client, 945 commandes au total) =====
+R1 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane .987 ms, 123 lectures logiques, 20 lignes
+Plan prêt : sql_id=awptm5587djps [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  awptm5587djps, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R1_V2 */ c.id_commande,
+c.date_commande, c.statut,        SUM(l.quantite * l.prix_unitaire) AS
+montant   FROM (SELECT id_commande, date_commande, statut
+FROM shop.commandes          WHERE id_client = :id_client
+AND date_commande >= :date_debut            AND date_commande <
+:date_fin          ORDER BY date_commande DESC, id_commande DESC
+  FETCH FIRST 20 ROWS ONLY) c   JOIN shop.lignes_commande l ON
+l.id_commande = c.id_commande  GROUP BY c.id_commande, c.date_commande,
+c.statut  ORDER BY c.date_commande DESC, c.id_commande DESC /* p:
+date_debut=2025-01-01;date_fin=2026-01-01;id_client=201 */
+
+Plan hash value: 563104170
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                           | Name                     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                    |                          |      1 |        |     20 |00:00:00.01 |     123 |       |       |          |
+|   1 |  SORT GROUP BY                      |                          |      1 |     16 |     20 |00:00:00.01 |     123 |  2048 |  2048 | 2048  (0)|
+|   2 |   NESTED LOOPS                      |                          |      1 |     16 |     69 |00:00:00.01 |     123 |       |       |          |
+|   3 |    NESTED LOOPS                     |                          |      1 |     16 |     69 |00:00:00.01 |      55 |       |       |          |
+|   4 |     VIEW                            |                          |      1 |      5 |     20 |00:00:00.01 |      13 |       |       |          |
+|*  5 |      COUNT STOPKEY                  |                          |      1 |        |     20 |00:00:00.01 |      13 |       |       |          |
+|   6 |       VIEW                          |                          |      1 |      5 |     20 |00:00:00.01 |      13 |       |       |          |
+|*  7 |        FILTER                       |                          |      1 |        |     20 |00:00:00.01 |      13 |       |       |          |
+|   8 |         TABLE ACCESS BY INDEX ROWID | COMMANDES                |      1 |      5 |     20 |00:00:00.01 |      13 |       |       |          |
+|*  9 |          INDEX RANGE SCAN DESCENDING| IX_COMMANDES_CLIENT_DATE |      1 |      5 |     20 |00:00:00.01 |       3 |       |       |          |
+|* 10 |     INDEX RANGE SCAN                | PK_LIGNES                |     20 |      3 |     69 |00:00:00.01 |      42 |       |       |          |
+|  11 |    TABLE ACCESS BY INDEX ROWID      | LIGNES_COMMANDE          |     69 |      3 |     69 |00:00:00.01 |      68 |       |       |          |
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (NUMBER): 201
+   2 - (DATE): 01/01/2025 00:00:00
+   3 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - filter(ROWNUM<=20)
+   7 - filter(:DATE_FIN>:DATE_DEBUT)
+   9 - access("ID_CLIENT"=:ID_CLIENT AND "DATE_COMMANDE"<:DATE_FIN AND "DATE_COMMANDE">=:DATE_DEBUT)
+       filter(("DATE_COMMANDE"<:DATE_FIN AND "DATE_COMMANDE">=:DATE_DEBUT))
+  10 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+
+===== R1.4 R1_V2 — client 18129 (client typique, mediane = 5 commandes) =====
+R1 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane .789 ms, 15 lectures logiques, 2 lignes
+Plan prêt : sql_id=fvjjthkf00s87 [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  fvjjthkf00s87, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R1_V2 */ c.id_commande,
+c.date_commande, c.statut,        SUM(l.quantite * l.prix_unitaire) AS
+montant   FROM (SELECT id_commande, date_commande, statut
+FROM shop.commandes          WHERE id_client = :id_client
+AND date_commande >= :date_debut            AND date_commande <
+:date_fin          ORDER BY date_commande DESC, id_commande DESC
+  FETCH FIRST 20 ROWS ONLY) c   JOIN shop.lignes_commande l ON
+l.id_commande = c.id_commande  GROUP BY c.id_commande, c.date_commande,
+c.statut  ORDER BY c.date_commande DESC, c.id_commande DESC /* p:
+date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129 */
+
+Plan hash value: 563104170
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                           | Name                     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                    |                          |      1 |        |      2 |00:00:00.01 |      15 |       |       |          |
+|   1 |  SORT GROUP BY                      |                          |      1 |     16 |      2 |00:00:00.01 |      15 |  2048 |  2048 | 2048  (0)|
+|   2 |   NESTED LOOPS                      |                          |      1 |     16 |      4 |00:00:00.01 |      15 |       |       |          |
+|   3 |    NESTED LOOPS                     |                          |      1 |     16 |      4 |00:00:00.01 |      11 |       |       |          |
+|   4 |     VIEW                            |                          |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |
+|*  5 |      COUNT STOPKEY                  |                          |      1 |        |      2 |00:00:00.01 |       5 |       |       |          |
+|   6 |       VIEW                          |                          |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |
+|*  7 |        FILTER                       |                          |      1 |        |      2 |00:00:00.01 |       5 |       |       |          |
+|   8 |         TABLE ACCESS BY INDEX ROWID | COMMANDES                |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |
+|*  9 |          INDEX RANGE SCAN DESCENDING| IX_COMMANDES_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |       |       |          |
+|* 10 |     INDEX RANGE SCAN                | PK_LIGNES                |      2 |      3 |      4 |00:00:00.01 |       6 |       |       |          |
+|  11 |    TABLE ACCESS BY INDEX ROWID      | LIGNES_COMMANDE          |      4 |      3 |      4 |00:00:00.01 |       4 |       |       |          |
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (NUMBER): 18129
+   2 - (DATE): 01/01/2025 00:00:00
+   3 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - filter(ROWNUM<=20)
+   7 - filter(:DATE_FIN>:DATE_DEBUT)
+   9 - access("ID_CLIENT"=:ID_CLIENT AND "DATE_COMMANDE"<:DATE_FIN AND "DATE_COMMANDE">=:DATE_DEBUT)
+       filter(("DATE_COMMANDE"<:DATE_FIN AND "DATE_COMMANDE">=:DATE_DEBUT))
+  10 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+
+===== R1.5 Équivalence BASE / V2 =====
+--- client 201 (gros client, 945 commandes au total)
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+--- client 18129 (client typique, mediane = 5 commandes)
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+===== R1.6 Tableau comparatif R1 (médianes, chauffe exclue ; écarts par rapport à BASE) =====
+
+VERSION          PARAMETRES                                         TEMPS_MEDIAN_MS LECTURES_LOGIQUES     LIGNES GAIN_TEMPS_PCT GAIN_LECTURES_PCT
+---------------- -------------------------------------------------- --------------- ----------------- ---------- -------------- -----------------
+BASE             date_debut=2025-01-01;date_fin=2026-01-01;id_clien           1.032                17          2             +0                +0
+                 t=18129
+
+V1_REECRITURE    date_debut=2025-01-01;date_fin=2026-01-01;id_clien            .931                17          2            -10                +0
+                 t=18129
+
+V2_V1+INDEX      date_debut=2025-01-01;date_fin=2026-01-01;id_clien            .789                15          2            -24               -12
+                 t=18129
+
+BASE             date_debut=2025-01-01;date_fin=2026-01-01;id_clien           5.937              3242         20             +0                +0
+                 t=201
+
+V1_REECRITURE    date_debut=2025-01-01;date_fin=2026-01-01;id_clien           4.633               677         20            -22               -79
+                 t=201
+
+V2_V1+INDEX      date_debut=2025-01-01;date_fin=2026-01-01;id_clien            .987               123         20            -83               -96
+                 t=201
+
+
+6 rows selected.
+
+-- Index d'essai supprimé : les mesures de R3 se font sans lui (il ne concerne pas R3)
+
+Index dropped.
+
+######################################################################
+# R3 — PRODUITS LES PLUS VENDUS (4e trimestre 2025)
+######################################################################
+===== R3.0 Diagnostic : données d'entrée =====
+
+COMMANDES_NON_ANNULEES COMMANDES_TOTAL  PCT_TABLE
+---------------------- --------------- ----------
+                 32932          200000       16.5
+
+1 row selected.
+
+===== R3.1 R3_BASE — T4 2025 =====
+R3 / BASE [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 57.762 ms, 2808 lectures logiques, 10 lignes
+Plan prêt : sql_id=43qstw9gxvhdw [date_debut=2025-10-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  43qstw9gxvhdw, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R3_BASE */ p.id_produit,
+p.nom, SUM(l.quantite) AS quantite_totale   FROM shop.commandes c
+JOIN shop.lignes_commande l ON l.id_commande = c.id_commande   JOIN
+shop.produits p        ON p.id_produit  = l.id_produit  WHERE c.statut
+<> 'ANNULEE'    AND c.date_commande >= :date_debut    AND
+c.date_commande <  :date_fin  GROUP BY p.id_produit, p.nom  ORDER BY
+quantite_totale DESC, p.id_produit  FETCH FIRST 10 ROWS ONLY /* p:
+date_debut=2025-10-01;date_fin=2026-01-01 */
+
+Plan hash value: 1475789711
+
+----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.05 |    2808 |       |       |          |
+|*  1 |  COUNT STOPKEY            |                 |      1 |        |     10 |00:00:00.05 |    2808 |       |       |          |
+|   2 |   VIEW                    |                 |      1 |   5000 |     10 |00:00:00.05 |    2808 |       |       |          |
+|*  3 |    SORT ORDER BY STOPKEY  |                 |      1 |   5000 |     10 |00:00:00.05 |    2808 |  2048 |  2048 | 2048  (0)|
+|*  4 |     HASH JOIN             |                 |      1 |   5000 |   4974 |00:00:00.05 |    2808 |  1995K|  1995K| 1663K (0)|
+|   5 |      VIEW                 | VW_GBC_11       |      1 |   5000 |   4974 |00:00:00.05 |    2778 |       |       |          |
+|   6 |       HASH GROUP BY       |                 |      1 |   5000 |   4974 |00:00:00.05 |    2778 |  1285K|  1285K| 1609K (0)|
+|*  7 |        FILTER             |                 |      1 |        |    106K|00:00:00.03 |    2778 |       |       |          |
+|*  8 |         HASH JOIN         |                 |      1 |  64176 |    106K|00:00:00.03 |    2778 |  3401K|  3201K| 2600K (0)|
+|*  9 |          TABLE ACCESS FULL| COMMANDES       |      1 |  20137 |  32932 |00:00:00.01 |     821 |       |       |          |
+|  10 |          TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    643K|    643K|00:00:00.01 |    1957 |       |       |          |
+|  11 |      TABLE ACCESS FULL    | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (DATE): 10/01/2025 00:00:00
+   2 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=10)
+   3 - filter(ROWNUM<=10)
+   4 - access("P"."ID_PRODUIT"="ITEM_1")
+   7 - filter(:DATE_FIN>:DATE_DEBUT)
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+   9 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE"<:DATE_FIN))
+
+######################################################################
+# R3 ESSAI V1 — RÉÉCRITURE : classer les produits AVANT de joindre PRODUITS
+#   BASE joint PRODUITS à toutes les lignes de la période (et groupe aussi
+#   par le nom). V1 agrège les quantités par id_produit sur COMMANDES x
+#   LIGNES seulement, garde les 10 premiers, puis va chercher 10 noms.
+#   Seule modification : le texte SQL.
+######################################################################
+===== R3.2 R3_V1 — T4 2025 =====
+R3 / V1_REECRITURE [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 103.687 ms, 2808 lectures logiques, 10 lignes
+Plan prêt : sql_id=3pqk323acnd29 [date_debut=2025-10-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  3pqk323acnd29, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R3_V1 */ p.id_produit, p.nom,
+t.quantite_totale   FROM (SELECT l.id_produit, SUM(l.quantite) AS
+quantite_totale           FROM shop.commandes c           JOIN
+shop.lignes_commande l ON l.id_commande = c.id_commande          WHERE
+c.statut <> 'ANNULEE'            AND c.date_commande >= :date_debut
+       AND c.date_commande <  :date_fin          GROUP BY l.id_produit
+        ORDER BY quantite_totale DESC, l.id_produit          FETCH
+FIRST 10 ROWS ONLY) t   JOIN shop.produits p ON p.id_produit =
+t.id_produit  ORDER BY t.quantite_totale DESC, p.id_produit /* p:
+date_debut=2025-10-01;date_fin=2026-01-01 */
+
+Plan hash value: 5193848
+
+-----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                 |      1 |        |     10 |00:00:00.10 |    2808 |       |       |          |
+|   1 |  SORT ORDER BY             |                 |      1 |     10 |     10 |00:00:00.10 |    2808 |  2048 |  2048 | 2048  (0)|
+|*  2 |   HASH JOIN                |                 |      1 |     10 |     10 |00:00:00.10 |    2808 |  1744K|  1744K|  949K (0)|
+|   3 |    VIEW                    |                 |      1 |     10 |     10 |00:00:00.10 |    2778 |       |       |          |
+|*  4 |     COUNT STOPKEY          |                 |      1 |        |     10 |00:00:00.10 |    2778 |       |       |          |
+|   5 |      VIEW                  |                 |      1 |   5000 |     10 |00:00:00.10 |    2778 |       |       |          |
+|*  6 |       SORT ORDER BY STOPKEY|                 |      1 |   5000 |     10 |00:00:00.10 |    2778 |  2048 |  2048 | 2048  (0)|
+|   7 |        HASH GROUP BY       |                 |      1 |   5000 |   4974 |00:00:00.10 |    2778 |  1285K|  1285K| 1573K (0)|
+|*  8 |         FILTER             |                 |      1 |        |    106K|00:00:00.06 |    2778 |       |       |          |
+|*  9 |          HASH JOIN         |                 |      1 |  64176 |    106K|00:00:00.06 |    2778 |  3401K|  3201K| 2572K (0)|
+|* 10 |           TABLE ACCESS FULL| COMMANDES       |      1 |  20137 |  32932 |00:00:00.01 |     821 |       |       |          |
+|  11 |           TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    643K|    643K|00:00:00.03 |    1957 |       |       |          |
+|  12 |    TABLE ACCESS FULL       | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (DATE): 10/01/2025 00:00:00
+   2 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("P"."ID_PRODUIT"="T"."ID_PRODUIT")
+   4 - filter(ROWNUM<=10)
+   6 - filter(ROWNUM<=10)
+   8 - filter(:DATE_FIN>:DATE_DEBUT)
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+  10 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE"<:DATE_FIN))
+
+Note
+-----
+   - this is an adaptive plan
+
+===== R3.3 Équivalence BASE / V1 =====
+--- T4 2025
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+######################################################################
+# R3 ESSAI V2 — INDEX IX_COMMANDES_DATE_STATUT sur la version V1
+#   C'est l'index testé pour R2 (06b, D-22) : mêmes prédicats sur COMMANDES
+#   (plage de dates, statut <> 'ANNULEE', jointure par id_commande).
+#   Ordre : date_commande (PLAGE) en tête ; statut ensuite (filtre <>, non
+#   utilisable pour délimiter le parcours, mais vérifié dans l'index sans lire
+#   la table) ; id_commande (colonne de jointure) -> index COUVRANT : la table
+#   COMMANDES n'est plus lue du tout.
+#   Seule modification : création de l'index.
+######################################################################
+
+Index created.
+
+===== R3.4 R3_V2 — T4 2025 =====
+R3 / V2_V1+INDEX [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 56.597 ms, 2142 lectures logiques, 10 lignes
+Plan prêt : sql_id=64t9cfj715ckr [date_debut=2025-10-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  64t9cfj715ckr, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R3_V2 */ p.id_produit, p.nom,
+t.quantite_totale   FROM (SELECT l.id_produit, SUM(l.quantite) AS
+quantite_totale           FROM shop.commandes c           JOIN
+shop.lignes_commande l ON l.id_commande = c.id_commande          WHERE
+c.statut <> 'ANNULEE'            AND c.date_commande >= :date_debut
+       AND c.date_commande <  :date_fin          GROUP BY l.id_produit
+        ORDER BY quantite_totale DESC, l.id_produit          FETCH
+FIRST 10 ROWS ONLY) t   JOIN shop.produits p ON p.id_produit =
+t.id_produit  ORDER BY t.quantite_totale DESC, p.id_produit /* p:
+date_debut=2025-10-01;date_fin=2026-01-01 */
+
+Plan hash value: 1812825017
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name                     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                          |      1 |        |     10 |00:00:00.06 |    2142 |       |       |          |
+|   1 |  SORT ORDER BY             |                          |      1 |     10 |     10 |00:00:00.06 |    2142 |  2048 |  2048 | 2048  (0)|
+|*  2 |   HASH JOIN                |                          |      1 |     10 |     10 |00:00:00.06 |    2142 |  1744K|  1744K|  932K (0)|
+|   3 |    VIEW                    |                          |      1 |     10 |     10 |00:00:00.05 |    2112 |       |       |          |
+|*  4 |     COUNT STOPKEY          |                          |      1 |        |     10 |00:00:00.05 |    2112 |       |       |          |
+|   5 |      VIEW                  |                          |      1 |   5000 |     10 |00:00:00.05 |    2112 |       |       |          |
+|*  6 |       SORT ORDER BY STOPKEY|                          |      1 |   5000 |     10 |00:00:00.05 |    2112 |  2048 |  2048 | 2048  (0)|
+|   7 |        HASH GROUP BY       |                          |      1 |   5000 |   4974 |00:00:00.05 |    2112 |  1285K|  1285K| 1612K (0)|
+|*  8 |         FILTER             |                          |      1 |        |    106K|00:00:00.03 |    2112 |       |       |          |
+|*  9 |          HASH JOIN         |                          |      1 |  64176 |    106K|00:00:00.03 |    2112 |  3401K|  3201K| 2689K (0)|
+|* 10 |           INDEX RANGE SCAN | IX_COMMANDES_DATE_STATUT |      1 |  20137 |  32932 |00:00:00.01 |     155 |       |       |          |
+|  11 |           TABLE ACCESS FULL| LIGNES_COMMANDE          |      1 |    643K|    643K|00:00:00.02 |    1957 |       |       |          |
+|  12 |    TABLE ACCESS FULL       | PRODUITS                 |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (DATE): 10/01/2025 00:00:00
+   2 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("P"."ID_PRODUIT"="T"."ID_PRODUIT")
+   4 - filter(ROWNUM<=10)
+   6 - filter(ROWNUM<=10)
+   8 - filter(:DATE_FIN>:DATE_DEBUT)
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
+  10 - access("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN)
+       filter("C"."STATUT"<>'ANNULEE')
+
+Note
+-----
+   - this is an adaptive plan
+
+===== R3.5 Équivalence BASE / V2 =====
+--- T4 2025
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+===== R3.6 Tableau comparatif R3 (médianes, chauffe exclue ; écarts par rapport à BASE) =====
+
+VERSION          PARAMETRES                                         TEMPS_MEDIAN_MS LECTURES_LOGIQUES     LIGNES GAIN_TEMPS_PCT GAIN_LECTURES_PCT
+---------------- -------------------------------------------------- --------------- ----------------- ---------- -------------- -----------------
+BASE             date_debut=2025-10-01;date_fin=2026-01-01                   57.762              2808         10             +0                +0
+V1_REECRITURE    date_debut=2025-10-01;date_fin=2026-01-01                  103.687              2808         10            +80                +0
+V2_V1+INDEX      date_debut=2025-10-01;date_fin=2026-01-01                   56.597              2142         10             -2               -24
+
+3 rows selected.
+
+-- Index d'essai supprimé : état de départ rétabli (décision au gel des index)
+
+Index dropped.
+
+######################################################################
+# CONCLUSION — À RÉDIGER PAR A D'APRÈS LES TABLEAUX R1.6 ET R3.6
+######################################################################
+Questions à trancher avec B au gel des index :
+* R1 : V2 justifie-t-elle IX_COMMANDES_CLIENT_DATE ? Si oui, il peut
+REMPLACER IX_COMMANDES_CLIENT (même tête id_client) : un index de moins
+à maintenir à chaque insertion de commande.
+* R3 : le gain de V2 suffit-il à conserver IX_COMMANDES_DATE_STATUT, alors que
+R2 seule ne le justifiait pas (+7 Mo, insertion +57 a +128 %, D-22) ?
+* Un essai sans gain ou un compromis doit être documenté (sujet 3.2) :
+R2 en fournit déjà un (index non retenu), R3 peut en fournir un autre.

@@ -12,7 +12,8 @@
 --             (y compris la table MESURES : les mesures sont conservées dans les logs).
 --
 -- NE FIGURENT PAS ICI (volontairement) :
---   * la procédure de récupération (A) : destructive et chronométrée à part (RTO/RPO) ;
+--   * la procédure de récupération 04 (A) : destructive et chronométrée à part (RTO/RPO),
+--     suivie de 05c (incident retrouvé dans l'audit + coût de l'audit) ;
 --   * les campagnes de mesure 06a/06b/06c : elles s'exécutent sur la base
 --     reconstruite, après ce script, et en une seule campagne (D-03).
 -- ============================================================================
@@ -59,14 +60,15 @@ SELECT TO_CHAR(LOCALTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS.FF3') AS m_debut_col FROM 
 @@99m_etape.sql "1.2 tests des contraintes"     01b_tests_contraintes.sql      -
 @@99m_etape.sql "1.3 chargement des donnees"    02_chargement.sql              &pct
 @@99m_etape.sql "1.4 verif. distributions"      02b_verif_distributions.sql    -
+@@99m_etape.sql "1.5 espace apres chargement"  08_espace.sql                  APRES_CHARGEMENT
 @@99m_etape.sql "3.0 outil de mesure v2"        07_mesures_outils.sql          SHOP
 @@99m_etape.sql "2.2 roles, vues, comptes"      03_acces.sql                   -
 @@99m_etape.sql "4.1 comptes, PII, injection"   05a_comptes_pii_injection.sql  -
+@@99m_etape.sql "4.2 audit unifie"             05b_audit.sql                  -
 
 -- À AJOUTER quand les scripts seront livrés (décommenter) :
--- @@99m_etape.sql "4.2 audit unifie (A)"        05b_audit.sql                  -
 -- @@99m_etape.sql "3.x index retenus (gel)"     06z_index_retenus.sql          -
--- @@99m_etape.sql "3.y espace occupe (A)"       08_espace.sql                  -
+-- @@99m_etape.sql "3.y espace apres optim."     08_espace.sql                  APRES_OPTIMISATION
 
 -- ----------------------------------------------------------------------------
 -- Contrôles finaux (preuve que la base reconstruite est conforme)
@@ -160,7 +162,7 @@ SELECT username, account_status, profile, authentication_type
  WHERE username IN ('SHOP','USR_OPERATEUR','USR_REPORTING','ADM_SHOP')
  ORDER BY username;
 
-PROMPT ===== C7. Politiques d'audit actives (partie 4.2, à compléter par A) =====
+PROMPT ===== C7. Politiques d'audit actives (attendu : POL_ECHECS_CONNEXION, POL_MODIF_PRIX, POL_SUPPR_COMMANDES) =====
 COLUMN policy_name FORMAT A30
 SELECT policy_name, enabled_option, entity_name
   FROM audit_unified_enabled_policies WHERE policy_name LIKE 'POL\_%' ESCAPE '\';

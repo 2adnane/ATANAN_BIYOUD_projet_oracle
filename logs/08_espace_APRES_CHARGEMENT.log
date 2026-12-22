@@ -1,0 +1,82 @@
+===== 0. Table des relevés (créée si absente) =====
+
+Table created.
+
+
+0 rows deleted.
+
+
+15 rows created.
+
+
+Commit complete.
+
+===== 1. Espace par table et par index (relevé APRES_CHARGEMENT) =====
+
+TABLE            SEGMENT                    TYPE   TAILLE_MO        BLOCS
+---------------- -------------------------- ------ --------- ------------
+CATEGORIES       CATEGORIES                 TABLE       0.06            8
+                 PK_CATEGORIES              INDEX       0.06            8
+                 UQ_CATEGORIES_LIBELLE      INDEX       0.06            8
+****************                                   ---------
+total                                                   0.18
+
+CLIENTS          CLIENTS                    TABLE       3.00          384
+                 PK_CLIENTS                 INDEX       0.44           56
+                 UQ_CLIENTS_EMAIL           INDEX       0.81          104
+****************                                   ---------
+total                                                   4.25
+
+COMMANDES        COMMANDES                  TABLE       7.00          896
+                 IX_COMMANDES_CLIENT        INDEX       5.00          640
+                 PK_COMMANDES               INDEX       4.00          512
+****************                                   ---------
+total                                                  16.00
+
+LIGNES_COMMANDE  LIGNES_COMMANDE            TABLE      16.00         2048
+                 IX_LIGNES_PRODUIT          INDEX      15.00         1920
+                 PK_LIGNES                  INDEX      17.00         2176
+****************                                   ---------
+total                                                  48.00
+
+PRODUITS         PRODUITS                   TABLE       0.25           32
+                 IX_PRODUITS_CATEGORIE      INDEX       0.19           24
+                 PK_PRODUITS                INDEX       0.13           16
+****************                                   ---------
+total                                                   0.57
+
+
+15 rows selected.
+
+===== 2. Synthèse : tables / index / total =====
+
+   TABLES_MO     INDEX_MO     TOTAL_MO
+------------ ------------ ------------
+     26.3125      42.6875           69
+
+1 row selected.
+
+===== 3. Comparaison des relevés (une colonne par relevé, en Mo) =====
+-- Un index ajouté apparaît seulement dans le relevé APRES_OPTIMISATION
+-- un index supprimé seulement dans APRES_CHARGEMENT.
+
+TABLE            SEGMENT                    TYPE   APRES_CHARGEMENT APRES_OPTIMISATION ECART_MO
+---------------- -------------------------- ------ ---------------- ------------------ --------
+CATEGORIES       CATEGORIES                 TABLE              0.06                       -0.06
+CATEGORIES       PK_CATEGORIES              INDEX              0.06                       -0.06
+CATEGORIES       UQ_CATEGORIES_LIBELLE      INDEX              0.06                       -0.06
+CLIENTS          CLIENTS                    TABLE              3.00                       -3.00
+CLIENTS          PK_CLIENTS                 INDEX              0.44                       -0.44
+CLIENTS          UQ_CLIENTS_EMAIL           INDEX              0.81                       -0.81
+COMMANDES        COMMANDES                  TABLE              7.00                       -7.00
+COMMANDES        IX_COMMANDES_CLIENT        INDEX              5.00                       -5.00
+COMMANDES        PK_COMMANDES               INDEX              4.00                       -4.00
+LIGNES_COMMANDE  LIGNES_COMMANDE            TABLE             16.00                      -16.00
+LIGNES_COMMANDE  IX_LIGNES_PRODUIT          INDEX             15.00                      -15.00
+LIGNES_COMMANDE  PK_LIGNES                  INDEX             17.00                      -17.00
+PRODUITS         PRODUITS                   TABLE              0.25                       -0.25
+PRODUITS         IX_PRODUITS_CATEGORIE      INDEX              0.19                       -0.19
+PRODUITS         PK_PRODUITS                INDEX              0.13                       -0.13
+
+15 rows selected.
+

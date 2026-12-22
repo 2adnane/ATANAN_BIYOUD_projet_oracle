@@ -1,0 +1,135 @@
+
+
+
+
+1 row selected.
+
+===== 1. Audit unifié disponible (mode pur : audit_trail = NONE, option TRUE) =====
+
+PARAMETER            VALUE
+-------------------- ----------
+Unified Auditing     TRUE
+
+1 row selected.
+
+===== 2. Remise à zéro des politiques du projet (script relançable) =====
+
+PL/SQL procedure successfully completed.
+
+===== 3. Création des trois politiques =====
+
+Audit policy created.
+
+POL_MODIF_PRIX : audit de la colonne PRIX_COURANT
+
+PL/SQL procedure successfully completed.
+
+
+Audit policy created.
+
+-- Activation (pour tous les utilisateurs, SYS compris)
+
+Audit succeeded.
+
+
+Audit succeeded.
+
+
+Audit succeeded.
+
+===== 4. Politiques actives (preuve pour le rapport) =====
+
+POLICY_NAME            ENABLED_OPTION   ENTITY_NAM SUCCESS FAILURE
+---------------------- ---------------- ---------- ------- -------
+POL_ECHECS_CONNEXION   BY USER          ALL USERS  NO      YES
+POL_MODIF_PRIX         BY USER          ALL USERS  YES     YES
+POL_SUPPR_COMMANDES    BY USER          ALL USERS  YES     YES
+
+3 rows selected.
+
+
+POLICY_NAME            AUDIT_OPTION     OBJECT_SCHEMA                                                                                                                    OBJECT_NAME
+---------------------- ---------------- -------------------------------------------------------------------------------------------------------------------------------- ------------------
+POL_ECHECS_CONNEXION   LOGON            NONE                                                                                                                             NONE
+POL_MODIF_PRIX         UPDATE           SHOP                                                                                                                             PRODUITS
+POL_SUPPR_COMMANDES    DELETE           SHOP                                                                                                                             COMMANDES
+POL_SUPPR_COMMANDES    DELETE           SHOP                                                                                                                             LIGNES_COMMANDE
+
+4 rows selected.
+
+######################################################################
+# 5. TESTS
+######################################################################
+===== 5.1 Échecs de connexion : 2 mauvais mots de passe pour USR_REPORTING =====
+-- (2 seulement : le profil verrouille à 5 ; la connexion réussie remet le compteur à 0)
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+Warning: You are no longer connected to ORACLE.
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+
+-- Connexion réussie (non tracée : la politique ne vise que les échecs)
+
+CONNECTE_EN_TANT_QUE
+--------------------------------------------------------------------------------------------------------------------------------
+USR_REPORTING
+
+1 row selected.
+
+===== 5.2 Modification de prix : refusée pour l'opérateur =====
+-- [REFUSÉ] attendu : ORA-41900 (la tentative est tracée : code 2004 dans l'audit)
+UPDATE shop.produits SET prix_courant = prix_courant * 2 WHERE id_produit = 1
+            *
+ERROR at line 1:
+ORA-41900: missing UPDATE privilege on "SHOP"."PRODUITS"
+Help: https://docs.oracle.com/error-help/db/ora-41900/
+
+
+
+Session altered.
+
+===== 5.3 Modification de prix réussie (SYS), puis annulée =====
+-- La trace d'audit reste même après le ROLLBACK (écriture autonome)
+
+1 row updated.
+
+
+Rollback complete.
+
+-- Modification du NOM seulement : non tracée si l'audit par colonne est actif
+
+1 row updated.
+
+
+Rollback complete.
+
+===== 6. Traces produites par ces tests =====
+
+HEURE        DBUSERNAME     ACTION_N OBJECT_NAM   CODE POLITIQUE              REQUETE
+------------ -------------- -------- ---------- ------ ---------------------- ------------------------------------------------------------
+00:32:00.22  USR_REPORTING  LOGON                 1017 ORA_LOGIN_LOGOUT, POL_
+                                                       ECHECS_CONNEXION
+
+00:32:01.34  USR_REPORTING  LOGON                 1017 ORA_LOGIN_LOGOUT, POL_
+                                                       ECHECS_CONNEXION
+
+00:32:01.68  USR_OPERATEUR  UPDATE   PRODUITS     2004 POL_MODIF_PRIX         UPDATE shop.produits SET prix_courant = prix_courant * 2 WHE
+
+
+00:32:01.79  SYS            UPDATE   PRODUITS        0 POL_MODIF_PRIX         UPDATE shop.produits SET prix_courant = prix_courant + 0.01
+
+
+
+4 rows selected.
+
+-- Attendu :
+--   2 x LOGON   USR_REPORTING  code 1017  POL_ECHECS_CONNEXION
+--   1 x UPDATE  USR_OPERATEUR  code 2004  POL_MODIF_PRIX (tentative refusée : l'audit
+--               la note avec le code 2004 « violation de sécurité », et non 41900)
+--   1 x UPDATE  SYS            code 0     POL_MODIF_PRIX (prix modifié puis annulé)
+--   la modification du nom n'apparaît pas (si l'audit par colonne est actif)
