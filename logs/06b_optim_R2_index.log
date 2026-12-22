@@ -1,12 +1,21 @@
 ===== 0. Remise à l'état de départ (script relançable) =====
 
-66 rows deleted.
+0 rows deleted.
 
 
 Commit complete.
 
 
 Index dropped.
+
+-- Schéma d'ORIGINE pour les références : on retire l'index retenu pour R1
+-- (06z) et on recrée IX_COMMANDES_CLIENT s'il a été remplacé.
+
+Index dropped.
+
+IX_COMMANDES_CLIENT recréé pour les mesures de référence
+
+PL/SQL procedure successfully completed.
 
 ######################################################################
 # 1. RÉFÉRENCE (BASE) — avant toute optimisation
@@ -15,10 +24,10 @@ Index dropped.
 
 TABLE_NAME           NUM_ROWS     BLOCKS STATS_DU
 ------------------ ---------- ---------- ----------------
-CATEGORIES                 30          5 2026-12-19 20:11
-COMMANDES              200000        874 2026-12-19 20:11
-LIGNES_COMMANDE        643662       2008 2026-12-19 20:11
-PRODUITS                 5000         28 2026-12-19 20:11
+CATEGORIES                 30          5 2026-12-22 11:52
+COMMANDES              200000        874 2026-12-22 11:52
+LIGNES_COMMANDE        643662       2008 2026-12-22 11:52
+PRODUITS                 5000         28 2026-12-22 11:52
 
 4 rows selected.
 
@@ -37,7 +46,7 @@ PRODUITS           PK_PRODUITS              ID_PRODUIT
 8 rows selected.
 
 ===== 1.1 R2_BASE — période courte (1 mois : juin 2025) =====
-R2 / BASE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 48.093 ms, 2871 lectures logiques, 30 lignes
+R2 / BASE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 114.877 ms, 2814 lectures logiques, 30 lignes
 Plan prêt : sql_id=4t72ut96sv5ua [date_debut=2025-06-01;date_fin=2025-07-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -61,20 +70,20 @@ Plan hash value: 2571104095
 -----------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 -----------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT           |                       |      1 |        |     30 |00:00:00.08 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY             |                       |      1 |  20929 |     30 |00:00:00.08 |    2871 |  2048 |  2048 | 2048  (0)|
-|   2 |   HASH GROUP BY            |                       |      1 |  20929 |     30 |00:00:00.08 |    2871 |   915K|   915K|          |
-|*  3 |    FILTER                  |                       |      1 |        |  23404 |00:00:00.18 |    2871 |       |       |          |
-|*  4 |     HASH JOIN              |                       |      1 |  20929 |  23404 |00:00:00.18 |    2871 |  1538K|  1538K| 1563K (0)|
+|   0 | SELECT STATEMENT           |                       |      1 |        |     30 |00:00:00.26 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY             |                       |      1 |  20929 |     30 |00:00:00.26 |    2814 |  2048 |  2048 | 2048  (0)|
+|   2 |   HASH GROUP BY            |                       |      1 |  20929 |     30 |00:00:00.26 |    2814 |   915K|   915K|          |
+|*  3 |    FILTER                  |                       |      1 |        |  23404 |00:00:00.41 |    2814 |       |       |          |
+|*  4 |     HASH JOIN              |                       |      1 |  20929 |  23404 |00:00:00.40 |    2814 |  1538K|  1538K| 1566K (0)|
 |   5 |      VIEW                  | index$_join$_006      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1497K (0)|
+|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1633K (0)|
 |   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
-|*  9 |      HASH JOIN             |                       |      1 |  20929 |  23404 |00:00:00.17 |    2865 |  2078K|  2078K| 1684K (0)|
+|*  9 |      HASH JOIN             |                       |      1 |  20929 |  23404 |00:00:00.39 |    2808 |  2078K|  2078K| 1697K (0)|
 |  10 |       TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|* 11 |       HASH JOIN            |                       |      1 |  20929 |  23404 |00:00:00.17 |    2835 |  1599K|  1599K| 3225K (0)|
-|* 12 |        TABLE ACCESS FULL   | COMMANDES             |      1 |   6567 |   7309 |00:00:00.01 |     878 |       |       |          |
-|  13 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.03 |    1957 |       |       |          |
+|* 11 |       HASH JOIN            |                       |      1 |  20929 |  23404 |00:00:00.37 |    2778 |  1599K|  1599K| 3231K (0)|
+|* 12 |        TABLE ACCESS FULL   | COMMANDES             |      1 |   6567 |   7309 |00:00:00.01 |     821 |       |       |          |
+|  13 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.13 |    1957 |       |       |          |
 -----------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -98,7 +107,7 @@ Note
    - this is an adaptive plan
 
 ===== 1.2 R2_BASE — période longue (12 mois : 2025) =====
-R2 / BASE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 262.073 ms, 2871 lectures logiques, 360 lignes
+R2 / BASE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 4077.971 ms, 2814 lectures logiques, 360 lignes
 Plan prêt : sql_id=aj7sbstp3z8dc [date_debut=2025-01-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -119,24 +128,24 @@ p: date_debut=2025-01-01;date_fin=2026-01-01 */
 
 Plan hash value: 1205726205
 
------------------------------------------------------------------------------------------------------------------------------------------
-| Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:00.40 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY             |                       |      1 |    254K|    360 |00:00:00.40 |    2871 | 31744 | 31744 |28672  (0)|
-|   2 |   HASH GROUP BY            |                       |      1 |    254K|    360 |00:00:00.40 |    2871 |  1016K|  1016K| 1496K (0)|
-|*  3 |    FILTER                  |                       |      1 |        |    332K|00:00:00.41 |    2871 |       |       |          |
-|*  4 |     HASH JOIN              |                       |      1 |    254K|    332K|00:00:00.39 |    2871 |  1538K|  1538K| 1482K (0)|
-|   5 |      VIEW                  | index$_join$_006      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1335K (0)|
-|   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
-|   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
-|*  9 |      HASH JOIN             |                       |      1 |    254K|    332K|00:00:00.32 |    2865 |  2078K|  2078K| 1676K (0)|
-|  10 |       TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|* 11 |       HASH JOIN            |                       |      1 |    254K|    332K|00:00:00.26 |    2835 |    43M|  7583K|   57M (0)|
-|  12 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.04 |    1957 |       |       |          |
-|* 13 |        TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.02 |     878 |       |       |          |
------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  | Writes |  OMem |  1Mem | Used-Mem | Used-Tmp|
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:04.76 |    2814 |   2700 |   2685 |       |       |          |         |
+|   1 |  SORT ORDER BY             |                       |      1 |    254K|    360 |00:00:04.76 |    2814 |   2700 |   2685 | 31744 | 31744 |28672  (0)|         |
+|   2 |   HASH GROUP BY            |                       |      1 |    254K|    360 |00:00:04.76 |    2814 |   2700 |   2685 |  1016K|  1016K| 1503K (0)|         |
+|*  3 |    FILTER                  |                       |      1 |        |    332K|00:00:04.40 |    2814 |   2700 |   2685 |       |       |          |         |
+|*  4 |     HASH JOIN              |                       |      1 |    254K|    332K|00:00:04.31 |    2814 |   2700 |   2685 |  1538K|  1538K| 1454K (0)|         |
+|   5 |      VIEW                  | index$_join$_006      |      1 |     30 |     30 |00:00:00.01 |       6 |      0 |      0 |       |       |          |         |
+|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |      0 |      0 |  1610K|  1610K| 1499K (0)|         |
+|   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |      0 |      0 |       |       |          |         |
+|   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |      0 |      0 |       |       |          |         |
+|*  9 |      HASH JOIN             |                       |      1 |    254K|    332K|00:00:04.14 |    2808 |   2700 |   2685 |  2078K|  2078K| 1717K (0)|         |
+|  10 |       TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |      0 |      0 |       |       |          |         |
+|* 11 |       HASH JOIN            |                       |      1 |    254K|    332K|00:00:03.96 |    2778 |   2700 |   2685 |    43M|  7583K|   22M (1)|      23M|
+|  12 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.30 |    1957 |      0 |      0 |       |       |          |         |
+|* 13 |        TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.06 |     821 |      0 |      0 |       |       |          |         |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
 --------------------------------------
@@ -176,9 +185,9 @@ NB_COUPLES_MOIS_CATEGORIE TOTAL_VENTES
 
 COLUMN_NAME      NUM_DISTINCT  NUM_NULLS HISTOGRAM        NUM_BUCKETS STATS_DU
 ---------------- ------------ ---------- ---------------- ----------- ----------------
-ID_CLIENT               19948          0 NONE                       1 2026-12-19 20:11
-DATE_COMMANDE          200000          0 NONE                       1 2026-12-19 20:11
-STATUT                      5          0 NONE                       1 2026-12-19 20:11
+ID_CLIENT               19948          0 NONE                       1 2026-12-22 11:52
+DATE_COMMANDE          200000          0 NONE                       1 2026-12-22 11:52
+STATUT                      5          0 NONE                       1 2026-12-22 11:52
 
 3 rows selected.
 
@@ -196,7 +205,7 @@ annee 2025                 103226
 #    PRODUITS et CATEGORIES (une seule modification : le texte SQL)
 ######################################################################
 ===== 3.1 R2_V1 — période courte (juin 2025) =====
-R2 / V1_REECRITURE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 60.489 ms, 2871 lectures logiques, 30 lignes
+R2 / V1_REECRITURE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 167.481 ms, 2814 lectures logiques, 30 lignes
 Plan prêt : sql_id=9j4ujk4azpdaz [date_debut=2025-06-01;date_fin=2025-07-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -222,23 +231,23 @@ Plan hash value: 2571829469
 ------------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                   | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 ------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT            |                       |      1 |        |     30 |00:00:00.03 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY              |                       |      1 |  20929 |     30 |00:00:00.03 |    2871 |  2048 |  2048 | 2048  (0)|
-|   2 |   HASH GROUP BY             |                       |      1 |  20929 |     30 |00:00:00.03 |    2871 |  2701K|  1310K|          |
-|*  3 |    HASH JOIN                |                       |      1 |  20929 |   3798 |00:00:00.03 |    2871 |  1423K|  1423K| 1661K (0)|
+|   0 | SELECT STATEMENT            |                       |      1 |        |     30 |00:00:00.16 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY              |                       |      1 |  20929 |     30 |00:00:00.16 |    2814 |  2048 |  2048 | 2048  (0)|
+|   2 |   HASH GROUP BY             |                       |      1 |  20929 |     30 |00:00:00.16 |    2814 |  2701K|  1310K|          |
+|*  3 |    HASH JOIN                |                       |      1 |  20929 |   3798 |00:00:00.15 |    2814 |  1423K|  1423K| 1687K (0)|
 |   4 |     VIEW                    | VW_GBF_10             |      1 |   5000 |   5000 |00:00:00.01 |      36 |       |       |          |
-|*  5 |      HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1402K (0)|
+|*  5 |      HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1447K (0)|
 |   6 |       VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  7 |        HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1502K (0)|
+|*  7 |        HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1594K (0)|
 |   8 |         INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   9 |         INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |  10 |       TABLE ACCESS FULL     | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|  11 |     VIEW                    |                       |      1 |  20929 |   3798 |00:00:00.03 |    2835 |       |       |          |
-|  12 |      HASH GROUP BY          |                       |      1 |  20929 |   3798 |00:00:00.03 |    2835 |  1169K|  1169K| 1571K (0)|
-|* 13 |       FILTER                |                       |      1 |        |  23404 |00:00:00.11 |    2835 |       |       |          |
-|* 14 |        HASH JOIN            |                       |      1 |  20929 |  23404 |00:00:00.11 |    2835 |  1695K|  1695K| 2070K (0)|
-|* 15 |         TABLE ACCESS FULL   | COMMANDES             |      1 |   6567 |   7309 |00:00:00.01 |     878 |       |       |          |
-|  16 |         TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.01 |    1957 |       |       |          |
+|  11 |     VIEW                    |                       |      1 |  20929 |   3798 |00:00:00.15 |    2778 |       |       |          |
+|  12 |      HASH GROUP BY          |                       |      1 |  20929 |   3798 |00:00:00.15 |    2778 |  1169K|  1169K| 1605K (0)|
+|* 13 |       FILTER                |                       |      1 |        |  23404 |00:00:00.17 |    2778 |       |       |          |
+|* 14 |        HASH JOIN            |                       |      1 |  20929 |  23404 |00:00:00.17 |    2778 |  1695K|  1695K| 2133K (0)|
+|* 15 |         TABLE ACCESS FULL   | COMMANDES             |      1 |   6567 |   7309 |00:00:00.01 |     821 |       |       |          |
+|  16 |         TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.05 |    1957 |       |       |          |
 ------------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -258,7 +267,7 @@ Predicate Information (identified by operation id):
   15 - filter(("C"."DATE_COMMANDE">=:DATE_DEBUT AND "C"."DATE_COMMANDE"<:DATE_FIN AND "C"."STATUT"<>'ANNULEE'))
 
 ===== 3.2 R2_V1 — période longue (2025) =====
-R2 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 157.641 ms, 2871 lectures logiques, 360 lignes
+R2 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 462.104 ms, 2814 lectures logiques, 360 lignes
 Plan prêt : sql_id=7ktsvszdshyw4 [date_debut=2025-01-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -281,27 +290,27 @@ date_debut=2025-01-01;date_fin=2026-01-01 */
 
 Plan hash value: 465159179
 
-------------------------------------------------------------------------------------------------------------------------------------------
-| Id  | Operation                   | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
-------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT            |                       |      1 |        |    360 |00:00:00.19 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY              |                       |      1 |    254K|    360 |00:00:00.19 |    2871 | 31744 | 31744 |28672  (0)|
-|   2 |   HASH GROUP BY             |                       |      1 |    254K|    360 |00:00:00.19 |    2871 |  1016K|  1016K|   11M (0)|
-|*  3 |    HASH JOIN                |                       |      1 |    254K|  46865 |00:00:00.18 |    2871 |  1423K|  1423K| 1699K (0)|
-|   4 |     VIEW                    | VW_GBF_10             |      1 |   5000 |   5000 |00:00:00.01 |      36 |       |       |          |
-|*  5 |      HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1404K (0)|
-|   6 |       VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  7 |        HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1498K (0)|
-|   8 |         INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
-|   9 |         INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
-|  10 |       TABLE ACCESS FULL     | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|  11 |     VIEW                    |                       |      1 |    254K|  46865 |00:00:00.18 |    2835 |       |       |          |
-|  12 |      HASH GROUP BY          |                       |      1 |    254K|  46865 |00:00:00.18 |    2835 |  4402K|  1439K| 4626K (0)|
-|* 13 |       FILTER                |                       |      1 |        |    332K|00:00:00.14 |    2835 |       |       |          |
-|* 14 |        HASH JOIN            |                       |      1 |    254K|    332K|00:00:00.14 |    2835 |    42M|  7868K|   58M (0)|
-|  15 |         TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.02 |    1957 |       |       |          |
-|* 16 |         TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.02 |     878 |       |       |          |
-------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                   | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  | Writes |  OMem |  1Mem | Used-Mem | Used-Tmp|
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT            |                       |      1 |        |    360 |00:00:03.98 |    2814 |   2542 |   2511 |       |       |          |         |
+|   1 |  SORT ORDER BY              |                       |      1 |    254K|    360 |00:00:03.98 |    2814 |   2542 |   2511 | 31744 | 31744 |28672  (0)|         |
+|   2 |   HASH GROUP BY             |                       |      1 |    254K|    360 |00:00:03.98 |    2814 |   2542 |   2511 |  1016K|  1016K|   11M (0)|         |
+|*  3 |    HASH JOIN                |                       |      1 |    254K|  46865 |00:00:03.96 |    2814 |   2542 |   2511 |  1423K|  1423K| 1650K (0)|         |
+|   4 |     VIEW                    | VW_GBF_10             |      1 |   5000 |   5000 |00:00:00.01 |      36 |      0 |      0 |       |       |          |         |
+|*  5 |      HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |      0 |      0 |  1538K|  1538K| 1411K (0)|         |
+|   6 |       VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |      0 |      0 |       |       |          |         |
+|*  7 |        HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |      0 |      0 |  1610K|  1610K| 1615K (0)|         |
+|   8 |         INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |      0 |      0 |       |       |          |         |
+|   9 |         INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |      0 |      0 |       |       |          |         |
+|  10 |       TABLE ACCESS FULL     | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |      0 |      0 |       |       |          |         |
+|  11 |     VIEW                    |                       |      1 |    254K|  46865 |00:00:03.95 |    2778 |   2542 |   2511 |       |       |          |         |
+|  12 |      HASH GROUP BY          |                       |      1 |    254K|  46865 |00:00:03.95 |    2778 |   2542 |   2511 |  4402K|  1439K| 4628K (0)|         |
+|* 13 |       FILTER                |                       |      1 |        |    332K|00:00:03.34 |    2778 |   2542 |   2511 |       |       |          |         |
+|* 14 |        HASH JOIN            |                       |      1 |    254K|    332K|00:00:03.33 |    2778 |   2542 |   2511 |    42M|  7868K|   26M (1)|      21M|
+|  15 |         TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.11 |    1957 |      0 |      0 |       |       |          |         |
+|* 16 |         TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.04 |     821 |      0 |      0 |       |       |          |         |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
 --------------------------------------
@@ -349,7 +358,7 @@ PK_COMMANDES               INDEX                       4        512
 3 rows selected.
 
 ===== 4.2 R2_V2 — période courte (juin 2025) =====
-R2 / V2_V1+INDEX [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 31.72 ms, 2030 lectures logiques, 30 lignes
+R2 / V2_V1+INDEX [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 92.947 ms, 2030 lectures logiques, 30 lignes
 Plan prêt : sql_id=15da79z96u5tp [date_debut=2025-06-01;date_fin=2025-07-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -375,23 +384,23 @@ Plan hash value: 3834977811
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                   | Name                     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 ---------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT            |                          |      1 |        |     30 |00:00:00.03 |    2030 |       |       |          |
-|   1 |  SORT ORDER BY              |                          |      1 |  20929 |     30 |00:00:00.03 |    2030 |  2048 |  2048 | 2048  (0)|
-|   2 |   HASH GROUP BY             |                          |      1 |  20929 |     30 |00:00:00.03 |    2030 |  2701K|  1310K|          |
-|*  3 |    HASH JOIN                |                          |      1 |  20929 |   3798 |00:00:00.03 |    2030 |  1423K|  1423K| 1680K (0)|
+|   0 | SELECT STATEMENT            |                          |      1 |        |     30 |00:00:00.15 |    2030 |       |       |          |
+|   1 |  SORT ORDER BY              |                          |      1 |  20929 |     30 |00:00:00.15 |    2030 |  2048 |  2048 | 2048  (0)|
+|   2 |   HASH GROUP BY             |                          |      1 |  20929 |     30 |00:00:00.15 |    2030 |  2701K|  1310K|          |
+|*  3 |    HASH JOIN                |                          |      1 |  20929 |   3798 |00:00:00.14 |    2030 |  1423K|  1423K| 1650K (0)|
 |   4 |     VIEW                    | VW_GBF_10                |      1 |   5000 |   5000 |00:00:00.01 |      36 |       |       |          |
-|*  5 |      HASH JOIN              |                          |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1534K (0)|
+|*  5 |      HASH JOIN              |                          |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1445K (0)|
 |   6 |       VIEW                  | index$_join$_007         |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  7 |        HASH JOIN            |                          |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1500K (0)|
+|*  7 |        HASH JOIN            |                          |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1515K (0)|
 |   8 |         INDEX FAST FULL SCAN| PK_CATEGORIES            |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   9 |         INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE    |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |  10 |       TABLE ACCESS FULL     | PRODUITS                 |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|  11 |     VIEW                    |                          |      1 |  20929 |   3798 |00:00:00.03 |    1994 |       |       |          |
-|  12 |      HASH GROUP BY          |                          |      1 |  20929 |   3798 |00:00:00.03 |    1994 |  1169K|  1169K| 1575K (0)|
-|* 13 |       FILTER                |                          |      1 |        |  23404 |00:00:00.11 |    1994 |       |       |          |
-|* 14 |        HASH JOIN            |                          |      1 |  20929 |  23404 |00:00:00.11 |    1994 |  1695K|  1695K| 2157K (0)|
+|  11 |     VIEW                    |                          |      1 |  20929 |   3798 |00:00:00.14 |    1994 |       |       |          |
+|  12 |      HASH GROUP BY          |                          |      1 |  20929 |   3798 |00:00:00.14 |    1994 |  1169K|  1169K| 1575K (0)|
+|* 13 |       FILTER                |                          |      1 |        |  23404 |00:00:00.15 |    1994 |       |       |          |
+|* 14 |        HASH JOIN            |                          |      1 |  20929 |  23404 |00:00:00.15 |    1994 |  1695K|  1695K| 2130K (0)|
 |* 15 |         INDEX RANGE SCAN    | IX_COMMANDES_DATE_STATUT |      1 |   6567 |   7309 |00:00:00.01 |      37 |       |       |          |
-|  16 |         TABLE ACCESS FULL   | LIGNES_COMMANDE          |      1 |    643K|    643K|00:00:00.01 |    1957 |       |       |          |
+|  16 |         TABLE ACCESS FULL   | LIGNES_COMMANDE          |      1 |    643K|    643K|00:00:00.07 |    1957 |       |       |          |
 ---------------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -412,7 +421,7 @@ Predicate Information (identified by operation id):
        filter("C"."STATUT"<>'ANNULEE')
 
 ===== 4.3 R2_V2 — période longue (2025) =====
-R2 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 185.398 ms, 2871 lectures logiques, 360 lignes
+R2 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 2151.882 ms, 2814 lectures logiques, 360 lignes
 Plan prêt : sql_id=a3kpwbxvdur81 [date_debut=2025-01-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -438,23 +447,23 @@ Plan hash value: 465159179
 ------------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                   | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 ------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT            |                       |      1 |        |    360 |00:00:00.18 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY              |                       |      1 |    254K|    360 |00:00:00.18 |    2871 | 31744 | 31744 |28672  (0)|
-|   2 |   HASH GROUP BY             |                       |      1 |    254K|    360 |00:00:00.18 |    2871 |  1016K|  1016K|   11M (0)|
-|*  3 |    HASH JOIN                |                       |      1 |    254K|  46865 |00:00:00.18 |    2871 |  1423K|  1423K| 1690K (0)|
+|   0 | SELECT STATEMENT            |                       |      1 |        |    360 |00:00:00.43 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY              |                       |      1 |    254K|    360 |00:00:00.43 |    2814 | 31744 | 31744 |28672  (0)|
+|   2 |   HASH GROUP BY             |                       |      1 |    254K|    360 |00:00:00.43 |    2814 |  1016K|  1016K|   11M (0)|
+|*  3 |    HASH JOIN                |                       |      1 |    254K|  46865 |00:00:00.42 |    2814 |  1423K|  1423K| 1663K (0)|
 |   4 |     VIEW                    | VW_GBF_10             |      1 |   5000 |   5000 |00:00:00.01 |      36 |       |       |          |
-|*  5 |      HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1480K (0)|
+|*  5 |      HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K| 1398K (0)|
 |   6 |       VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  7 |        HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1506K (0)|
+|*  7 |        HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K| 1628K (0)|
 |   8 |         INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   9 |         INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |  10 |       TABLE ACCESS FULL     | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|  11 |     VIEW                    |                       |      1 |    254K|  46865 |00:00:00.17 |    2835 |       |       |          |
-|  12 |      HASH GROUP BY          |                       |      1 |    254K|  46865 |00:00:00.17 |    2835 |  4402K|  1439K| 4620K (0)|
-|* 13 |       FILTER                |                       |      1 |        |    332K|00:00:00.13 |    2835 |       |       |          |
-|* 14 |        HASH JOIN            |                       |      1 |    254K|    332K|00:00:00.13 |    2835 |    42M|  7868K|   58M (0)|
-|  15 |         TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.01 |    1957 |       |       |          |
-|* 16 |         TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.01 |     878 |       |       |          |
+|  11 |     VIEW                    |                       |      1 |    254K|  46865 |00:00:00.41 |    2778 |       |       |          |
+|  12 |      HASH GROUP BY          |                       |      1 |    254K|  46865 |00:00:00.41 |    2778 |  4402K|  1439K| 4628K (0)|
+|* 13 |       FILTER                |                       |      1 |        |    332K|00:00:00.28 |    2778 |       |       |          |
+|* 14 |        HASH JOIN            |                       |      1 |    254K|    332K|00:00:00.28 |    2778 |    42M|  7868K|   58M (0)|
+|  15 |         TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.04 |    1957 |       |       |          |
+|* 16 |         TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.02 |     821 |       |       |          |
 ------------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -492,24 +501,24 @@ PL/SQL procedure successfully completed.
 
 VERSION        NUMERO_RUN C   TEMPS_MS BUFFER_GETS PHYSICAL_READS MEMOIRE
 -------------- ---------- - ---------- ----------- -------------- -----------------
-BASE                    0 O    307.498        2879              0 en mémoire
-BASE                    1 N    317.622        2871              0 en mémoire
-BASE                    2 N    278.285        2871              0 en mémoire
-BASE                    3 N    262.073        2871              0 en mémoire
-BASE                    4 N    225.325        2871              0 en mémoire
-BASE                    5 N    224.938        2871              0 en mémoire
-V1_REECRITURE           0 O    222.472        2951              0 en mémoire
-V1_REECRITURE           1 N      156.3        2871              0 en mémoire
-V1_REECRITURE           2 N    161.051        2871              0 en mémoire
-V1_REECRITURE           3 N    161.541        2871              0 en mémoire
-V1_REECRITURE           4 N    157.641        2871              0 en mémoire
-V1_REECRITURE           5 N    153.423        2871              0 en mémoire
-V2_V1+INDEX             0 O    256.705        2952              0 en mémoire
-V2_V1+INDEX             1 N    185.398        2871              0 en mémoire
-V2_V1+INDEX             2 N    185.368        2871              0 en mémoire
-V2_V1+INDEX             3 N     210.41        2871              0 en mémoire
-V2_V1+INDEX             4 N    178.634        2871              0 en mémoire
-V2_V1+INDEX             5 N    231.098        2871              0 en mémoire
+BASE                    0 O    788.637        2825              0 en mémoire
+BASE                    1 N    760.955        2814              0 en mémoire
+BASE                    2 N   4417.061        2814           2666 débordement TEMP
+BASE                    3 N   4051.681        2814           2666 débordement TEMP
+BASE                    4 N    4213.06        2814           2666 débordement TEMP
+BASE                    5 N   4077.971        2814           2666 débordement TEMP
+V1_REECRITURE           0 O    632.287        2894              0 en mémoire
+V1_REECRITURE           1 N    428.276        2814              0 en mémoire
+V1_REECRITURE           2 N    383.752        2814              0 en mémoire
+V1_REECRITURE           3 N    462.104        2814              0 en mémoire
+V1_REECRITURE           4 N    531.852        2814              0 en mémoire
+V1_REECRITURE           5 N   3589.853        2814           2666 débordement TEMP
+V2_V1+INDEX             0 O    566.023        2895              0 en mémoire
+V2_V1+INDEX             1 N   2687.848        2814           2666 débordement TEMP
+V2_V1+INDEX             2 N   1953.219        2814           2542 débordement TEMP
+V2_V1+INDEX             3 N   2151.882        2814           2542 débordement TEMP
+V2_V1+INDEX             4 N   2248.152        2814           2542 débordement TEMP
+V2_V1+INDEX             5 N    362.569        2814              0 en mémoire
 
 18 rows selected.
 
@@ -523,9 +532,9 @@ Session altered.
 
 Session altered.
 
-R2 / BASE_MEM128 [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 253.278 ms, 2871 lectures logiques, 360 lignes
-R2 / V1_MEM128 [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 129.941 ms, 2871 lectures logiques, 360 lignes
-R2 / V2_MEM128 [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 147.015 ms, 2871 lectures logiques, 360 lignes
+R2 / BASE_MEM128 [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 608.803 ms, 2814 lectures logiques, 360 lignes
+R2 / V1_MEM128 [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 330.958 ms, 2814 lectures logiques, 360 lignes
+R2 / V2_MEM128 [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 298.078 ms, 2814 lectures logiques, 360 lignes
 
 PL/SQL procedure successfully completed.
 
@@ -553,20 +562,20 @@ Plan hash value: 2571104095
 -----------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 -----------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:00.40 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY             |                       |      1 |    254K|    360 |00:00:00.40 |    2871 | 30720 | 30720 |26624  (0)|
-|   2 |   HASH GROUP BY            |                       |      1 |    254K|    360 |00:00:00.39 |    2871 |   915K|   915K| 9733K (0)|
-|*  3 |    FILTER                  |                       |      1 |        |    332K|00:00:00.40 |    2871 |       |       |          |
-|*  4 |     HASH JOIN              |                       |      1 |    254K|    332K|00:00:00.37 |    2871 |  1538K|  1538K|   11M (0)|
+|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:01.07 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY             |                       |      1 |    254K|    360 |00:00:01.07 |    2814 | 30720 | 30720 |26624  (0)|
+|   2 |   HASH GROUP BY            |                       |      1 |    254K|    360 |00:00:01.07 |    2814 |   915K|   915K| 9731K (0)|
+|*  3 |    FILTER                  |                       |      1 |        |    332K|00:00:01.32 |    2814 |       |       |          |
+|*  4 |     HASH JOIN              |                       |      1 |    254K|    332K|00:00:01.23 |    2814 |  1538K|  1538K|   11M (0)|
 |   5 |      VIEW                  | index$_join$_006      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K|   11M (0)|
+|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K|   12M (0)|
 |   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
-|*  9 |      HASH JOIN             |                       |      1 |    254K|    332K|00:00:00.30 |    2865 |  2078K|  2078K|   12M (0)|
+|*  9 |      HASH JOIN             |                       |      1 |    254K|    332K|00:00:00.88 |    2808 |  2078K|  2078K|   12M (0)|
 |  10 |       TABLE ACCESS FULL    | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|* 11 |       HASH JOIN            |                       |      1 |    254K|    332K|00:00:00.21 |    2835 |  7494K|  1968K|   16M (0)|
-|* 12 |        TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.02 |     878 |       |       |          |
-|  13 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.05 |    1957 |       |       |          |
+|* 11 |       HASH JOIN            |                       |      1 |    254K|    332K|00:00:00.53 |    2778 |  7494K|  1968K|   16M (0)|
+|* 12 |        TABLE ACCESS FULL   | COMMANDES             |      1 |  79891 |    103K|00:00:00.03 |     821 |       |       |          |
+|  13 |        TABLE ACCESS FULL   | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.16 |    1957 |       |       |          |
 -----------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -614,22 +623,22 @@ Plan hash value: 3926629603
 -----------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                  | Name                  | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 -----------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:00.15 |    2871 |       |       |          |
-|   1 |  SORT ORDER BY             |                       |      1 |    254K|    360 |00:00:00.15 |    2871 | 30720 | 30720 |26624  (0)|
-|   2 |   HASH GROUP BY            |                       |      1 |    254K|    360 |00:00:00.15 |    2871 |    26M|  5166K|   17M (0)|
-|*  3 |    HASH JOIN               |                       |      1 |    254K|  46865 |00:00:00.14 |    2871 |  1538K|  1538K|   12M (0)|
+|   0 | SELECT STATEMENT           |                       |      1 |        |    360 |00:00:00.29 |    2814 |       |       |          |
+|   1 |  SORT ORDER BY             |                       |      1 |    254K|    360 |00:00:00.29 |    2814 | 32768 | 32768 |28672  (0)|
+|   2 |   HASH GROUP BY            |                       |      1 |    254K|    360 |00:00:00.29 |    2814 |    26M|  5166K|   17M (0)|
+|*  3 |    HASH JOIN               |                       |      1 |    254K|  46865 |00:00:00.28 |    2814 |  1538K|  1538K|   12M (0)|
 |*  4 |     HASH JOIN              |                       |      1 |   5000 |   5000 |00:00:00.01 |      36 |  1538K|  1538K|   11M (0)|
 |   5 |      VIEW                  | index$_join$_007      |      1 |     30 |     30 |00:00:00.01 |       6 |       |       |          |
-|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K|   11M (0)|
+|*  6 |       HASH JOIN            |                       |      1 |        |     30 |00:00:00.01 |       6 |  1610K|  1610K|   12M (0)|
 |   7 |        INDEX FAST FULL SCAN| PK_CATEGORIES         |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   8 |        INDEX FAST FULL SCAN| UQ_CATEGORIES_LIBELLE |      1 |     30 |     30 |00:00:00.01 |       3 |       |       |          |
 |   9 |      TABLE ACCESS FULL     | PRODUITS              |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
-|  10 |     VIEW                   |                       |      1 |    254K|  46865 |00:00:00.13 |    2835 |       |       |          |
-|  11 |      HASH GROUP BY         |                       |      1 |    254K|  46865 |00:00:00.13 |    2835 |  1262K|  1262K| 9787K (0)|
-|* 12 |       FILTER               |                       |      1 |        |    332K|00:00:00.07 |    2835 |       |       |          |
-|* 13 |        HASH JOIN           |                       |      1 |    254K|    332K|00:00:00.07 |    2835 |  7053K|  2259K|   16M (0)|
-|* 14 |         TABLE ACCESS FULL  | COMMANDES             |      1 |  79891 |    103K|00:00:00.01 |     878 |       |       |          |
-|  15 |         TABLE ACCESS FULL  | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.02 |    1957 |       |       |          |
+|  10 |     VIEW                   |                       |      1 |    254K|  46865 |00:00:00.26 |    2778 |       |       |          |
+|  11 |      HASH GROUP BY         |                       |      1 |    254K|  46865 |00:00:00.26 |    2778 |  1262K|  1262K| 9787K (0)|
+|* 12 |       FILTER               |                       |      1 |        |    332K|00:00:00.15 |    2778 |       |       |          |
+|* 13 |        HASH JOIN           |                       |      1 |    254K|    332K|00:00:00.15 |    2778 |  7053K|  2259K|   16M (0)|
+|* 14 |         TABLE ACCESS FULL  | COMMANDES             |      1 |  79891 |    103K|00:00:00.02 |     821 |       |       |          |
+|  15 |         TABLE ACCESS FULL  | LIGNES_COMMANDE       |      1 |    643K|    643K|00:00:00.04 |    1957 |       |       |          |
 -----------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -652,24 +661,24 @@ Predicate Information (identified by operation id):
 
 VERSION        NUMERO_RUN C   TEMPS_MS BUFFER_GETS PHYSICAL_READS
 -------------- ---------- - ---------- ----------- --------------
-BASE_MEM128             0 O    281.619        2880              0
-BASE_MEM128             1 N    253.278        2871              0
-BASE_MEM128             2 N     365.51        2871              0
-BASE_MEM128             3 N    384.964        2871              0
-BASE_MEM128             4 N    250.082        2871              0
-BASE_MEM128             5 N    244.125        2871              0
-V1_MEM128               0 O    167.203        2952              0
-V1_MEM128               1 N    138.922        2871              0
-V1_MEM128               2 N    128.834        2871              0
-V1_MEM128               3 N    135.844        2871              0
-V1_MEM128               4 N    125.618        2871              0
-V1_MEM128               5 N    129.941        2871              0
-V2_MEM128               0 O    151.877        2952              0
-V2_MEM128               1 N    127.791        2871              0
-V2_MEM128               2 N    270.491        2871              0
-V2_MEM128               3 N    203.061        2871              0
-V2_MEM128               4 N    147.015        2871              0
-V2_MEM128               5 N    140.989        2871              0
+BASE_MEM128             0 O    770.941        2823              0
+BASE_MEM128             1 N     494.99        2814              0
+BASE_MEM128             2 N    634.895        2814              0
+BASE_MEM128             3 N    524.139        2814              0
+BASE_MEM128             4 N    608.803        2814              0
+BASE_MEM128             5 N    683.747        2814              0
+V1_MEM128               0 O    319.042        2895              0
+V1_MEM128               1 N    297.666        2814              0
+V1_MEM128               2 N    330.958        2814              0
+V1_MEM128               3 N    311.553        2814              0
+V1_MEM128               4 N    394.568        2814              0
+V1_MEM128               5 N    472.894        2814              0
+V2_MEM128               0 O    427.589        2895              0
+V2_MEM128               1 N    382.122        2814              0
+V2_MEM128               2 N    337.412        2814              0
+V2_MEM128               3 N    275.628        2814              0
+V2_MEM128               4 N    298.078        2814              0
+V2_MEM128               5 N    248.211        2814              0
 
 18 rows selected.
 
@@ -696,7 +705,7 @@ Commit complete.
 SEGMENT_NAME               SEGMENT_TYPE        TAILLE_MO     BLOCKS
 -------------------------- ------------------ ---------- ----------
 COMMANDES                  TABLE                       7        896
-IX_COMMANDES_CLIENT        INDEX                       5        640
+IX_COMMANDES_CLIENT        INDEX                       4        512
 IX_COMMANDES_DATE_STATUT   INDEX                       7        896
 PK_COMMANDES               INDEX                       4        512
 
@@ -705,14 +714,14 @@ PK_COMMANDES               INDEX                       4        512
 
 INDEX_NAME                     BLEVEL LEAF_BLOCKS DISTINCT_KEYS CLUSTERING_FACTOR
 -------------------------- ---------- ----------- ------------- -----------------
-IX_COMMANDES_CLIENT                 1         520         19948            188186
+IX_COMMANDES_CLIENT                 1         420         19798            188186
 IX_COMMANDES_DATE_STATUT            2         867        200000               805
 PK_COMMANDES                        1         374        200000               805
 
 3 rows selected.
 
 ===== 6.2 Lot de 10 000 commandes AVEC l'index =====
-LOT / AVEC_INDEX : médiane 366.286 ms, redo médian 3.9 Mo
+LOT / AVEC_INDEX : médiane 263.006 ms, redo médian 3.89 Mo
 
 PL/SQL procedure successfully completed.
 
@@ -720,7 +729,7 @@ PL/SQL procedure successfully completed.
 
 Index dropped.
 
-LOT / SANS_INDEX : médiane 160.758 ms, redo médian 3.22 Mo
+LOT / SANS_INDEX : médiane 215.936 ms, redo médian 3.22 Mo
 
 PL/SQL procedure successfully completed.
 
@@ -728,15 +737,15 @@ PL/SQL procedure successfully completed.
 
 VERSION           NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS LECTURES_LOGIQUES
 -------------- ---------- --------------- ------------ ------------ -----------------
-AVEC_INDEX              5         366.286      323.851        379.1             41709
-SANS_INDEX              5         160.758       112.42      184.337             41315
+AVEC_INDEX              5         263.006      236.265       389.92             41698
+SANS_INDEX              5         215.936      176.429      222.705             41301
 
 2 rows selected.
 
 
 VERSION        REDO_MEDIAN_MO
 -------------- --------------
-AVEC_INDEX                3.9
+AVEC_INDEX               3.89
 SANS_INDEX               3.22
 
 2 rows selected.
@@ -772,15 +781,15 @@ Méthode  : outil v1 sans bind peeking (E-Rows = 400 par défaut) détecté et c
 
 REQUET VERSION        PARAMETRES                                    NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS LECTURES_LOGIQUES LECTURES_PHYSIQUES_MAX     LIGNES
 ------ -------------- ------------------------------------------ ---------- --------------- ------------ ------------ ----------------- ---------------------- ----------
-R2     BASE           date_debut=2025-01-01;date_fin=2026-01-01           5         262.073      224.938      317.622              2871                      0        360
-R2     BASE_MEM128    date_debut=2025-01-01;date_fin=2026-01-01           5         253.278      244.125      384.964              2871                      0        360
-R2     V1_MEM128      date_debut=2025-01-01;date_fin=2026-01-01           5         129.941      125.618      138.922              2871                      0        360
-R2     V1_REECRITURE  date_debut=2025-01-01;date_fin=2026-01-01           5         157.641      153.423      161.541              2871                      0        360
-R2     V2_MEM128      date_debut=2025-01-01;date_fin=2026-01-01           5         147.015      127.791      270.491              2871                      0        360
-R2     V2_V1+INDEX    date_debut=2025-01-01;date_fin=2026-01-01           5         185.398      178.634      231.098              2871                      0        360
-R2     BASE           date_debut=2025-06-01;date_fin=2025-07-01           5          48.093       38.873       86.447              2871                      0         30
-R2     V1_REECRITURE  date_debut=2025-06-01;date_fin=2025-07-01           5          60.489       54.019       62.208              2871                      0         30
-R2     V2_V1+INDEX    date_debut=2025-06-01;date_fin=2025-07-01           5           31.72       30.296       32.166              2030                      0         30
+R2     BASE           date_debut=2025-01-01;date_fin=2026-01-01           5        4077.971      760.955     4417.061              2814                   2666        360
+R2     BASE_MEM128    date_debut=2025-01-01;date_fin=2026-01-01           5         608.803       494.99      683.747              2814                      0        360
+R2     V1_MEM128      date_debut=2025-01-01;date_fin=2026-01-01           5         330.958      297.666      472.894              2814                      0        360
+R2     V1_REECRITURE  date_debut=2025-01-01;date_fin=2026-01-01           5         462.104      383.752     3589.853              2814                   2666        360
+R2     V2_MEM128      date_debut=2025-01-01;date_fin=2026-01-01           5         298.078      248.211      382.122              2814                      0        360
+R2     V2_V1+INDEX    date_debut=2025-01-01;date_fin=2026-01-01           5        2151.882      362.569     2687.848              2814                   2666        360
+R2     BASE           date_debut=2025-06-01;date_fin=2025-07-01           5         114.877       98.134      144.036              2814                      0         30
+R2     V1_REECRITURE  date_debut=2025-06-01;date_fin=2025-07-01           5         167.481      143.133      181.063              2814                      0         30
+R2     V2_V1+INDEX    date_debut=2025-06-01;date_fin=2025-07-01           5          92.947       86.667      126.253              2030                      0         30
 
 9 rows selected.
 

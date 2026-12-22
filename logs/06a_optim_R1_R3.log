@@ -11,6 +11,12 @@ Index dropped.
 
 Index dropped.
 
+-- Schéma d'ORIGINE pour les références : si le gel des index (06z) a retiré
+-- IX_COMMANDES_CLIENT, on le recrée le temps des mesures.
+IX_COMMANDES_CLIENT recréé pour les mesures de référence
+
+PL/SQL procedure successfully completed.
+
 
 TABLE_NAME         INDEX_NAME                 COLONNES
 ------------------ -------------------------- ---------------------------------------------
@@ -39,13 +45,13 @@ LIGNES_COMMANDE    PK_LIGNES                  ID_COMMANDE, ID_PRODUIT
 
 INDEX_NAME                     BLEVEL LEAF_BLOCKS DISTINCT_KEYS CLUSTERING_FACTOR BLOCS_TABLE LIGNES_TABLE
 -------------------------- ---------- ----------- ------------- ----------------- ----------- ------------
-IX_COMMANDES_CLIENT                 1         521         19948            188193         874       200000
-PK_COMMANDES                        1         374        200000               803         874       200000
+IX_COMMANDES_CLIENT                 1         420         19798            188186         874       200000
+PK_COMMANDES                        1         374        200000               805         874       200000
 
 2 rows selected.
 
 ===== R1.1 R1_BASE — client 201 (gros client, 945 commandes au total) =====
-R1 / BASE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 5.937 ms, 3242 lectures logiques, 20 lignes
+R1 / BASE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 18.694 ms, 3241 lectures logiques, 20 lignes
 Plan prêt : sql_id=b2x3tyfskqhrt [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -67,17 +73,17 @@ Plan hash value: 2195296326
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                                 | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 ------------------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT                          |                     |      1 |        |     20 |00:00:00.01 |    3242 |       |       |          |
-|*  1 |  COUNT STOPKEY                            |                     |      1 |        |     20 |00:00:00.01 |    3242 |       |       |          |
-|   2 |   VIEW                                    |                     |      1 |     16 |     20 |00:00:00.01 |    3242 |       |       |          |
-|*  3 |    SORT GROUP BY STOPKEY                  |                     |      1 |     16 |     20 |00:00:00.01 |    3242 |  6144 |  6144 | 6144  (0)|
-|*  4 |     FILTER                                |                     |      1 |        |   1651 |00:00:00.04 |    3242 |       |       |          |
-|   5 |      NESTED LOOPS                         |                     |      1 |     16 |   1651 |00:00:00.04 |    3242 |       |       |          |
+|   0 | SELECT STATEMENT                          |                     |      1 |        |     20 |00:00:00.01 |    3241 |       |       |          |
+|*  1 |  COUNT STOPKEY                            |                     |      1 |        |     20 |00:00:00.01 |    3241 |       |       |          |
+|   2 |   VIEW                                    |                     |      1 |     16 |     20 |00:00:00.01 |    3241 |       |       |          |
+|*  3 |    SORT GROUP BY STOPKEY                  |                     |      1 |     16 |     20 |00:00:00.01 |    3241 |  4096 |  4096 | 4096  (0)|
+|*  4 |     FILTER                                |                     |      1 |        |   1651 |00:00:00.02 |    3241 |       |       |          |
+|   5 |      NESTED LOOPS                         |                     |      1 |     16 |   1651 |00:00:00.02 |    3241 |       |       |          |
 |   6 |       NESTED LOOPS                        |                     |      1 |     16 |   1651 |00:00:00.01 |    1599 |       |       |          |
-|*  7 |        TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |    513 |00:00:00.01 |     567 |       |       |          |
-|*  8 |         INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |    945 |00:00:00.01 |       5 |       |       |          |
-|*  9 |        INDEX RANGE SCAN                   | PK_LIGNES           |    513 |      3 |   1651 |00:00:00.01 |    1032 |       |       |          |
-|  10 |       TABLE ACCESS BY INDEX ROWID         | LIGNES_COMMANDE     |   1651 |      3 |   1651 |00:00:00.01 |    1643 |       |       |          |
+|*  7 |        TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |    513 |00:00:00.01 |     565 |       |       |          |
+|*  8 |         INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |    945 |00:00:00.01 |       4 |       |       |          |
+|*  9 |        INDEX RANGE SCAN                   | PK_LIGNES           |    513 |      3 |   1651 |00:00:00.01 |    1034 |       |       |          |
+|  10 |       TABLE ACCESS BY INDEX ROWID         | LIGNES_COMMANDE     |   1651 |      3 |   1651 |00:00:00.01 |    1642 |       |       |          |
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Peeked Binds (identified by position):
@@ -98,7 +104,7 @@ Predicate Information (identified by operation id):
    9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
 
 ===== R1.1 R1_BASE — client 18129 (client typique, mediane = 5 commandes) =====
-R1 / BASE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane 1.032 ms, 17 lectures logiques, 2 lignes
+R1 / BASE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane 1.405 ms, 17 lectures logiques, 2 lignes
 Plan prêt : sql_id=0zgvnctjh7knd [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -160,7 +166,7 @@ Predicate Information (identified by operation id):
 #   ci-dessous par les deux MINUS ; elle l'est aussi par 02b).
 ######################################################################
 ===== R1.2 R1_V1 — client 201 (gros client, 945 commandes au total) =====
-R1 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 4.633 ms, 677 lectures logiques, 20 lignes
+R1 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 4.192 ms, 675 lectures logiques, 20 lignes
 Plan prêt : sql_id=fq86wy7b3aa5v [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -184,17 +190,17 @@ Plan hash value: 3213351605
 --------------------------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                                   | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 --------------------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT                            |                     |      1 |        |     20 |00:00:00.01 |     677 |       |       |          |
-|   1 |  SORT GROUP BY                              |                     |      1 |     16 |     20 |00:00:00.01 |     677 |  2048 |  2048 | 2048  (0)|
-|   2 |   NESTED LOOPS                              |                     |      1 |     16 |     69 |00:00:00.01 |     677 |       |       |          |
-|   3 |    NESTED LOOPS                             |                     |      1 |     16 |     69 |00:00:00.01 |     609 |       |       |          |
-|   4 |     VIEW                                    |                     |      1 |      5 |     20 |00:00:00.01 |     567 |       |       |          |
-|*  5 |      COUNT STOPKEY                          |                     |      1 |        |     20 |00:00:00.01 |     567 |       |       |          |
-|   6 |       VIEW                                  |                     |      1 |      5 |     20 |00:00:00.01 |     567 |       |       |          |
-|*  7 |        SORT ORDER BY STOPKEY                |                     |      1 |      5 |     20 |00:00:00.01 |     567 |  4096 |  4096 | 4096  (0)|
-|*  8 |         FILTER                              |                     |      1 |        |    513 |00:00:00.01 |     567 |       |       |          |
-|*  9 |          TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |    513 |00:00:00.01 |     567 |       |       |          |
-|* 10 |           INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |    945 |00:00:00.01 |       5 |       |       |          |
+|   0 | SELECT STATEMENT                            |                     |      1 |        |     20 |00:00:00.01 |     675 |       |       |          |
+|   1 |  SORT GROUP BY                              |                     |      1 |     16 |     20 |00:00:00.01 |     675 |  2048 |  2048 | 2048  (0)|
+|   2 |   NESTED LOOPS                              |                     |      1 |     16 |     69 |00:00:00.01 |     675 |       |       |          |
+|   3 |    NESTED LOOPS                             |                     |      1 |     16 |     69 |00:00:00.01 |     607 |       |       |          |
+|   4 |     VIEW                                    |                     |      1 |      5 |     20 |00:00:00.01 |     565 |       |       |          |
+|*  5 |      COUNT STOPKEY                          |                     |      1 |        |     20 |00:00:00.01 |     565 |       |       |          |
+|   6 |       VIEW                                  |                     |      1 |      5 |     20 |00:00:00.01 |     565 |       |       |          |
+|*  7 |        SORT ORDER BY STOPKEY                |                     |      1 |      5 |     20 |00:00:00.01 |     565 |  4096 |  4096 | 4096  (0)|
+|*  8 |         FILTER                              |                     |      1 |        |    513 |00:00:00.01 |     565 |       |       |          |
+|*  9 |          TABLE ACCESS BY INDEX ROWID BATCHED| COMMANDES           |      1 |      5 |    513 |00:00:00.01 |     565 |       |       |          |
+|* 10 |           INDEX RANGE SCAN                  | IX_COMMANDES_CLIENT |      1 |     10 |    945 |00:00:00.01 |       4 |       |       |          |
 |* 11 |     INDEX RANGE SCAN                        | PK_LIGNES           |     20 |      3 |     69 |00:00:00.01 |      42 |       |       |          |
 |  12 |    TABLE ACCESS BY INDEX ROWID              | LIGNES_COMMANDE     |     69 |      3 |     69 |00:00:00.01 |      68 |       |       |          |
 --------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -217,7 +223,7 @@ Predicate Information (identified by operation id):
   11 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
 
 ===== R1.2 R1_V1 — client 18129 (client typique, mediane = 5 commandes) =====
-R1 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane .931 ms, 17 lectures logiques, 2 lignes
+R1 / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane 2.543 ms, 17 lectures logiques, 2 lignes
 Plan prêt : sql_id=gj9s3091rd0z6 [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -309,7 +315,7 @@ Index created.
 SEGMENT_NAME                TAILLE_MO     BLOCKS
 -------------------------- ---------- ----------
 COMMANDES                           7        896
-IX_COMMANDES_CLIENT                 5        640
+IX_COMMANDES_CLIENT                 4        512
 IX_COMMANDES_CLIENT_DATE            7        896
 
 3 rows selected.
@@ -317,13 +323,13 @@ IX_COMMANDES_CLIENT_DATE            7        896
 
 INDEX_NAME                     BLEVEL LEAF_BLOCKS CLUSTERING_FACTOR
 -------------------------- ---------- ----------- -----------------
-IX_COMMANDES_CLIENT                 1         521            188193
-IX_COMMANDES_CLIENT_DATE            2         781            188193
+IX_COMMANDES_CLIENT                 1         420            188186
+IX_COMMANDES_CLIENT_DATE            2         781            188185
 
 2 rows selected.
 
 ===== R1.4 R1_V2 — client 201 (gros client, 945 commandes au total) =====
-R1 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane .987 ms, 123 lectures logiques, 20 lignes
+R1 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201] : médiane 3.005 ms, 123 lectures logiques, 20 lignes
 Plan prêt : sql_id=awptm5587djps [date_debut=2025-01-01;date_fin=2026-01-01;id_client=201]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -378,7 +384,7 @@ Predicate Information (identified by operation id):
   10 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")
 
 ===== R1.4 R1_V2 — client 18129 (client typique, mediane = 5 commandes) =====
-R1 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane .789 ms, 15 lectures logiques, 2 lignes
+R1 / V2_V1+INDEX [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129] : médiane 2.315 ms, 15 lectures logiques, 2 lignes
 Plan prêt : sql_id=fvjjthkf00s87 [date_debut=2025-01-01;date_fin=2026-01-01;id_client=18129]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -451,22 +457,22 @@ PL/SQL procedure successfully completed.
 
 VERSION          PARAMETRES                                         TEMPS_MEDIAN_MS LECTURES_LOGIQUES     LIGNES GAIN_TEMPS_PCT GAIN_LECTURES_PCT
 ---------------- -------------------------------------------------- --------------- ----------------- ---------- -------------- -----------------
-BASE             date_debut=2025-01-01;date_fin=2026-01-01;id_clien           1.032                17          2             +0                +0
+BASE             date_debut=2025-01-01;date_fin=2026-01-01;id_clien           1.405                17          2             +0                +0
                  t=18129
 
-V1_REECRITURE    date_debut=2025-01-01;date_fin=2026-01-01;id_clien            .931                17          2            -10                +0
+V1_REECRITURE    date_debut=2025-01-01;date_fin=2026-01-01;id_clien           2.543                17          2            +81                +0
                  t=18129
 
-V2_V1+INDEX      date_debut=2025-01-01;date_fin=2026-01-01;id_clien            .789                15          2            -24               -12
+V2_V1+INDEX      date_debut=2025-01-01;date_fin=2026-01-01;id_clien           2.315                15          2            +65               -12
                  t=18129
 
-BASE             date_debut=2025-01-01;date_fin=2026-01-01;id_clien           5.937              3242         20             +0                +0
+BASE             date_debut=2025-01-01;date_fin=2026-01-01;id_clien          18.694              3241         20             +0                +0
                  t=201
 
-V1_REECRITURE    date_debut=2025-01-01;date_fin=2026-01-01;id_clien           4.633               677         20            -22               -79
+V1_REECRITURE    date_debut=2025-01-01;date_fin=2026-01-01;id_clien           4.192               675         20            -78               -79
                  t=201
 
-V2_V1+INDEX      date_debut=2025-01-01;date_fin=2026-01-01;id_clien            .987               123         20            -83               -96
+V2_V1+INDEX      date_debut=2025-01-01;date_fin=2026-01-01;id_clien           3.005               123         20            -84               -96
                  t=201
 
 
@@ -488,7 +494,7 @@ COMMANDES_NON_ANNULEES COMMANDES_TOTAL  PCT_TABLE
 1 row selected.
 
 ===== R3.1 R3_BASE — T4 2025 =====
-R3 / BASE [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 57.762 ms, 2808 lectures logiques, 10 lignes
+R3 / BASE [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 120.289 ms, 2865 lectures logiques, 10 lignes
 Plan prêt : sql_id=43qstw9gxvhdw [date_debut=2025-10-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -510,17 +516,17 @@ Plan hash value: 1475789711
 ----------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 ----------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.05 |    2808 |       |       |          |
-|*  1 |  COUNT STOPKEY            |                 |      1 |        |     10 |00:00:00.05 |    2808 |       |       |          |
-|   2 |   VIEW                    |                 |      1 |   5000 |     10 |00:00:00.05 |    2808 |       |       |          |
-|*  3 |    SORT ORDER BY STOPKEY  |                 |      1 |   5000 |     10 |00:00:00.05 |    2808 |  2048 |  2048 | 2048  (0)|
-|*  4 |     HASH JOIN             |                 |      1 |   5000 |   4974 |00:00:00.05 |    2808 |  1995K|  1995K| 1663K (0)|
-|   5 |      VIEW                 | VW_GBC_11       |      1 |   5000 |   4974 |00:00:00.05 |    2778 |       |       |          |
-|   6 |       HASH GROUP BY       |                 |      1 |   5000 |   4974 |00:00:00.05 |    2778 |  1285K|  1285K| 1609K (0)|
-|*  7 |        FILTER             |                 |      1 |        |    106K|00:00:00.03 |    2778 |       |       |          |
-|*  8 |         HASH JOIN         |                 |      1 |  64176 |    106K|00:00:00.03 |    2778 |  3401K|  3201K| 2600K (0)|
-|*  9 |          TABLE ACCESS FULL| COMMANDES       |      1 |  20137 |  32932 |00:00:00.01 |     821 |       |       |          |
-|  10 |          TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    643K|    643K|00:00:00.01 |    1957 |       |       |          |
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.11 |    2865 |       |       |          |
+|*  1 |  COUNT STOPKEY            |                 |      1 |        |     10 |00:00:00.11 |    2865 |       |       |          |
+|   2 |   VIEW                    |                 |      1 |   5000 |     10 |00:00:00.11 |    2865 |       |       |          |
+|*  3 |    SORT ORDER BY STOPKEY  |                 |      1 |   5000 |     10 |00:00:00.11 |    2865 |  2048 |  2048 | 2048  (0)|
+|*  4 |     HASH JOIN             |                 |      1 |   5000 |   4974 |00:00:00.11 |    2865 |  1995K|  1995K| 1683K (0)|
+|   5 |      VIEW                 | VW_GBC_11       |      1 |   5000 |   4974 |00:00:00.11 |    2835 |       |       |          |
+|   6 |       HASH GROUP BY       |                 |      1 |   5000 |   4974 |00:00:00.11 |    2835 |  1285K|  1285K| 1558K (0)|
+|*  7 |        FILTER             |                 |      1 |        |    106K|00:00:00.17 |    2835 |       |       |          |
+|*  8 |         HASH JOIN         |                 |      1 |  64176 |    106K|00:00:00.17 |    2835 |  3401K|  3201K| 2637K (0)|
+|*  9 |          TABLE ACCESS FULL| COMMANDES       |      1 |  20137 |  32932 |00:00:00.01 |     878 |       |       |          |
+|  10 |          TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    643K|    643K|00:00:00.04 |    1957 |       |       |          |
 |  11 |      TABLE ACCESS FULL    | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
 ----------------------------------------------------------------------------------------------------------------------------------
 
@@ -548,7 +554,7 @@ Predicate Information (identified by operation id):
 #   Seule modification : le texte SQL.
 ######################################################################
 ===== R3.2 R3_V1 — T4 2025 =====
-R3 / V1_REECRITURE [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 103.687 ms, 2808 lectures logiques, 10 lignes
+R3 / V1_REECRITURE [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 104.684 ms, 2865 lectures logiques, 10 lignes
 Plan prêt : sql_id=3pqk323acnd29 [date_debut=2025-10-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -572,18 +578,18 @@ Plan hash value: 5193848
 -----------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                  | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 -----------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT           |                 |      1 |        |     10 |00:00:00.10 |    2808 |       |       |          |
-|   1 |  SORT ORDER BY             |                 |      1 |     10 |     10 |00:00:00.10 |    2808 |  2048 |  2048 | 2048  (0)|
-|*  2 |   HASH JOIN                |                 |      1 |     10 |     10 |00:00:00.10 |    2808 |  1744K|  1744K|  949K (0)|
-|   3 |    VIEW                    |                 |      1 |     10 |     10 |00:00:00.10 |    2778 |       |       |          |
-|*  4 |     COUNT STOPKEY          |                 |      1 |        |     10 |00:00:00.10 |    2778 |       |       |          |
-|   5 |      VIEW                  |                 |      1 |   5000 |     10 |00:00:00.10 |    2778 |       |       |          |
-|*  6 |       SORT ORDER BY STOPKEY|                 |      1 |   5000 |     10 |00:00:00.10 |    2778 |  2048 |  2048 | 2048  (0)|
-|   7 |        HASH GROUP BY       |                 |      1 |   5000 |   4974 |00:00:00.10 |    2778 |  1285K|  1285K| 1573K (0)|
-|*  8 |         FILTER             |                 |      1 |        |    106K|00:00:00.06 |    2778 |       |       |          |
-|*  9 |          HASH JOIN         |                 |      1 |  64176 |    106K|00:00:00.06 |    2778 |  3401K|  3201K| 2572K (0)|
-|* 10 |           TABLE ACCESS FULL| COMMANDES       |      1 |  20137 |  32932 |00:00:00.01 |     821 |       |       |          |
-|  11 |           TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    643K|    643K|00:00:00.03 |    1957 |       |       |          |
+|   0 | SELECT STATEMENT           |                 |      1 |        |     10 |00:00:00.13 |    2865 |       |       |          |
+|   1 |  SORT ORDER BY             |                 |      1 |     10 |     10 |00:00:00.13 |    2865 |  2048 |  2048 | 2048  (0)|
+|*  2 |   HASH JOIN                |                 |      1 |     10 |     10 |00:00:00.12 |    2865 |  1744K|  1744K|  954K (0)|
+|   3 |    VIEW                    |                 |      1 |     10 |     10 |00:00:00.12 |    2835 |       |       |          |
+|*  4 |     COUNT STOPKEY          |                 |      1 |        |     10 |00:00:00.12 |    2835 |       |       |          |
+|   5 |      VIEW                  |                 |      1 |   5000 |     10 |00:00:00.12 |    2835 |       |       |          |
+|*  6 |       SORT ORDER BY STOPKEY|                 |      1 |   5000 |     10 |00:00:00.12 |    2835 |  2048 |  2048 | 2048  (0)|
+|   7 |        HASH GROUP BY       |                 |      1 |   5000 |   4974 |00:00:00.12 |    2835 |  1285K|  1285K| 1539K (0)|
+|*  8 |         FILTER             |                 |      1 |        |    106K|00:00:00.21 |    2835 |       |       |          |
+|*  9 |          HASH JOIN         |                 |      1 |  64176 |    106K|00:00:00.20 |    2835 |  3401K|  3201K| 2657K (0)|
+|* 10 |           TABLE ACCESS FULL| COMMANDES       |      1 |  20137 |  32932 |00:00:00.01 |     878 |       |       |          |
+|  11 |           TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    643K|    643K|00:00:00.05 |    1957 |       |       |          |
 |  12 |    TABLE ACCESS FULL       | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
 -----------------------------------------------------------------------------------------------------------------------------------
 
@@ -629,7 +635,7 @@ PL/SQL procedure successfully completed.
 Index created.
 
 ===== R3.4 R3_V2 — T4 2025 =====
-R3 / V2_V1+INDEX [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 56.597 ms, 2142 lectures logiques, 10 lignes
+R3 / V2_V1+INDEX [date_debut=2025-10-01;date_fin=2026-01-01] : médiane 103.542 ms, 2142 lectures logiques, 10 lignes
 Plan prêt : sql_id=64t9cfj715ckr [date_debut=2025-10-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
 
 PL/SQL procedure successfully completed.
@@ -653,18 +659,18 @@ Plan hash value: 1812825017
 --------------------------------------------------------------------------------------------------------------------------------------------
 | Id  | Operation                  | Name                     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
 --------------------------------------------------------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT           |                          |      1 |        |     10 |00:00:00.06 |    2142 |       |       |          |
-|   1 |  SORT ORDER BY             |                          |      1 |     10 |     10 |00:00:00.06 |    2142 |  2048 |  2048 | 2048  (0)|
-|*  2 |   HASH JOIN                |                          |      1 |     10 |     10 |00:00:00.06 |    2142 |  1744K|  1744K|  932K (0)|
-|   3 |    VIEW                    |                          |      1 |     10 |     10 |00:00:00.05 |    2112 |       |       |          |
-|*  4 |     COUNT STOPKEY          |                          |      1 |        |     10 |00:00:00.05 |    2112 |       |       |          |
-|   5 |      VIEW                  |                          |      1 |   5000 |     10 |00:00:00.05 |    2112 |       |       |          |
-|*  6 |       SORT ORDER BY STOPKEY|                          |      1 |   5000 |     10 |00:00:00.05 |    2112 |  2048 |  2048 | 2048  (0)|
-|   7 |        HASH GROUP BY       |                          |      1 |   5000 |   4974 |00:00:00.05 |    2112 |  1285K|  1285K| 1612K (0)|
-|*  8 |         FILTER             |                          |      1 |        |    106K|00:00:00.03 |    2112 |       |       |          |
-|*  9 |          HASH JOIN         |                          |      1 |  64176 |    106K|00:00:00.03 |    2112 |  3401K|  3201K| 2689K (0)|
+|   0 | SELECT STATEMENT           |                          |      1 |        |     10 |00:00:00.11 |    2142 |       |       |          |
+|   1 |  SORT ORDER BY             |                          |      1 |     10 |     10 |00:00:00.11 |    2142 |  2048 |  2048 | 2048  (0)|
+|*  2 |   HASH JOIN                |                          |      1 |     10 |     10 |00:00:00.10 |    2142 |  1744K|  1744K|  942K (0)|
+|   3 |    VIEW                    |                          |      1 |     10 |     10 |00:00:00.10 |    2112 |       |       |          |
+|*  4 |     COUNT STOPKEY          |                          |      1 |        |     10 |00:00:00.10 |    2112 |       |       |          |
+|   5 |      VIEW                  |                          |      1 |   5000 |     10 |00:00:00.10 |    2112 |       |       |          |
+|*  6 |       SORT ORDER BY STOPKEY|                          |      1 |   5000 |     10 |00:00:00.10 |    2112 |  2048 |  2048 | 2048  (0)|
+|   7 |        HASH GROUP BY       |                          |      1 |   5000 |   4974 |00:00:00.10 |    2112 |  1285K|  1285K| 1569K (0)|
+|*  8 |         FILTER             |                          |      1 |        |    106K|00:00:00.30 |    2112 |       |       |          |
+|*  9 |          HASH JOIN         |                          |      1 |  64176 |    106K|00:00:00.30 |    2112 |  3401K|  3201K| 2694K (0)|
 |* 10 |           INDEX RANGE SCAN | IX_COMMANDES_DATE_STATUT |      1 |  20137 |  32932 |00:00:00.01 |     155 |       |       |          |
-|  11 |           TABLE ACCESS FULL| LIGNES_COMMANDE          |      1 |    643K|    643K|00:00:00.02 |    1957 |       |       |          |
+|  11 |           TABLE ACCESS FULL| LIGNES_COMMANDE          |      1 |    643K|    643K|00:00:00.05 |    1957 |       |       |          |
 |  12 |    TABLE ACCESS FULL       | PRODUITS                 |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |
 --------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -701,9 +707,9 @@ PL/SQL procedure successfully completed.
 
 VERSION          PARAMETRES                                         TEMPS_MEDIAN_MS LECTURES_LOGIQUES     LIGNES GAIN_TEMPS_PCT GAIN_LECTURES_PCT
 ---------------- -------------------------------------------------- --------------- ----------------- ---------- -------------- -----------------
-BASE             date_debut=2025-10-01;date_fin=2026-01-01                   57.762              2808         10             +0                +0
-V1_REECRITURE    date_debut=2025-10-01;date_fin=2026-01-01                  103.687              2808         10            +80                +0
-V2_V1+INDEX      date_debut=2025-10-01;date_fin=2026-01-01                   56.597              2142         10             -2               -24
+BASE             date_debut=2025-10-01;date_fin=2026-01-01                  120.289              2865         10             +0                +0
+V1_REECRITURE    date_debut=2025-10-01;date_fin=2026-01-01                  104.684              2865         10            -13                +0
+V2_V1+INDEX      date_debut=2025-10-01;date_fin=2026-01-01                  103.542              2142         10            -14               -25
 
 3 rows selected.
 

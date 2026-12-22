@@ -5,8 +5,8 @@
 
 ETAPE          HEURE
 -------------- --------------------------
-T1             2026-12-22 00:43:01.149
-FIN_INCIDENT   2026-12-22 00:43:02.206
+T1             2026-12-22 12:08:41.946
+FIN_INCIDENT   2026-12-22 12:08:43.094
 
 2 rows selected.
 
@@ -14,10 +14,10 @@ FIN_INCIDENT   2026-12-22 00:43:02.206
 
 HEURE_UTC               QUI        COMPTE_OS  POSTE          PROGRAMME            OBJET                    CODE
 ----------------------- ---------- ---------- -------------- -------------------- ---------------------- ------
-2026-12-22 00:39:45.52  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.LIGNES_COMMANDE        0
-2026-12-22 00:39:45.78  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.COMMANDES              0
-2026-12-22 00:43:01.89  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.LIGNES_COMMANDE        0
-2026-12-22 00:43:02.09  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.COMMANDES              0
+2026-12-20 01:14:38.95  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.LIGNES_COMMANDE        0
+2026-12-20 01:14:39.80  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.COMMANDES              0
+2026-12-22 12:08:42.73  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.LIGNES_COMMANDE        0
+2026-12-22 12:08:43.02  ADM_SHOP   oracle     db749b3823b4   sqlplus@db749b3823b4 SHOP.COMMANDES              0
 
 4 rows selected.
 
@@ -25,18 +25,18 @@ HEURE_UTC               QUI        COMPTE_OS  POSTE          PROGRAMME          
 
 HEURE_UTC               QUI        REQUETE
 ----------------------- ---------- ------------------------------------------------------------------------------------------------------------------------------------------------------
-00:39:45.52             ADM_SHOP   DELETE FROM shop.lignes_commande
+01:14:38.95             ADM_SHOP   DELETE FROM shop.lignes_commande
                                     WHERE id_commande IN (SELECT id_commande FROM shop.commandes
                                                            WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01')
 
-00:39:45.78             ADM_SHOP   DELETE FROM shop.commandes
+01:14:39.80             ADM_SHOP   DELETE FROM shop.commandes
                                     WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01'
 
-00:43:01.89             ADM_SHOP   DELETE FROM shop.lignes_commande
+12:08:42.73             ADM_SHOP   DELETE FROM shop.lignes_commande
                                     WHERE id_commande IN (SELECT id_commande FROM shop.commandes
                                                            WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01')
 
-00:43:02.09             ADM_SHOP   DELETE FROM shop.commandes
+12:08:43.02             ADM_SHOP   DELETE FROM shop.commandes
                                     WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01'
 
 
@@ -49,11 +49,11 @@ HEURE_UTC               QUI        REQUETE
 
 POLITIQUE                  ACTION   QUI          CODE  NB_TRACES
 -------------------------- -------- ---------- ------ ----------
-ORA_LOGIN_LOGOUT, POL_ECHE LOGON    USR_REPORT   1017          2
+ORA_LOGIN_LOGOUT, POL_ECHE LOGON    USR_REPORT   1017          4
 CS_CONNEXION                        ING
 
-POL_MODIF_PRIX             UPDATE   SYS             0          1
-POL_MODIF_PRIX             UPDATE   USR_OPERAT   2004          1
+POL_MODIF_PRIX             UPDATE   SYS             0          2
+POL_MODIF_PRIX             UPDATE   USR_OPERAT   2004          3
                                     EUR
 
 POL_SUPPR_COMMANDES        DELETE   ADM_SHOP        0          4
@@ -72,7 +72,7 @@ PL/SQL procedure successfully completed.
 Audit policy created.
 
 
-16 rows deleted.
+0 rows deleted.
 
 
 Commit complete.
@@ -109,10 +109,10 @@ Audit Policy dropped.
 
 VERSION      PARAMETRES                    NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS
 ------------ -------------------------- ---------- --------------- ------------ ------------
-SANS_AUDIT   lignes=10000 mode=LIGNE             3         880.427      842.001     1127.967
-AVEC_AUDIT   lignes=10000 mode=LIGNE             3        9492.709     9280.012    10250.899
-SANS_AUDIT   lignes=10000 mode=UNIQUE            3         185.173      161.802      237.572
-AVEC_AUDIT   lignes=10000 mode=UNIQUE            3         159.655      101.493      187.567
+SANS_AUDIT   lignes=10000 mode=LIGNE             3         1810.08     1212.279     1904.788
+AVEC_AUDIT   lignes=10000 mode=LIGNE             3       10220.784     9760.788    14725.427
+SANS_AUDIT   lignes=10000 mode=UNIQUE            3         126.059      109.493      198.882
+AVEC_AUDIT   lignes=10000 mode=UNIQUE            3         132.543      124.976      199.455
 
 4 rows selected.
 
@@ -125,7 +125,7 @@ SANS_AUDIT   lignes=10000 mode=LIGNE             2 traces=0 octets_audsys=0
 SANS_AUDIT   lignes=10000 mode=LIGNE             3 traces=0 octets_audsys=0
 AVEC_AUDIT   lignes=10000 mode=LIGNE             1 traces=10000 octets_audsys=7340032
 AVEC_AUDIT   lignes=10000 mode=LIGNE             2 traces=10000 octets_audsys=7340032
-AVEC_AUDIT   lignes=10000 mode=LIGNE             3 traces=10000 octets_audsys=7340032
+AVEC_AUDIT   lignes=10000 mode=LIGNE             3 traces=10000 octets_audsys=8388608
 SANS_AUDIT   lignes=10000 mode=UNIQUE            1 traces=0 octets_audsys=0
 SANS_AUDIT   lignes=10000 mode=UNIQUE            2 traces=0 octets_audsys=0
 SANS_AUDIT   lignes=10000 mode=UNIQUE            3 traces=0 octets_audsys=0
@@ -139,8 +139,8 @@ AVEC_AUDIT   lignes=10000 mode=UNIQUE            3 traces=1 octets_audsys=0
 
 PARAMETRES                 SANS_AUDIT_MS AVEC_AUDIT_MS SURCOUT_PCT
 -------------------------- ------------- ------------- -----------
-lignes=10000 mode=LIGNE          880.427      9492.709         978
-lignes=10000 mode=UNIQUE         185.173       159.655         -14
+lignes=10000 mode=LIGNE          1810.08     10220.784         465
+lignes=10000 mode=UNIQUE         126.059       132.543           5
 
 2 rows selected.
 

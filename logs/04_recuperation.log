@@ -60,11 +60,11 @@ Commit complete.
 ######################################################################
 # 2. ACTIVITÉ NORMALE APRÈS T0 (USR_OPERATEUR)
 ######################################################################
-Commande saisie après T0 : 200001
-Commande saisie après T0 : 200002
-Commande saisie après T0 : 200003
-Commande saisie après T0 : 200004
-Commande saisie après T0 : 200005
+Commande saisie après T0 : 422241
+Commande saisie après T0 : 422242
+Commande saisie après T0 : 422243
+Commande saisie après T0 : 422244
+Commande saisie après T0 : 422245
 
 PL/SQL procedure successfully completed.
 
@@ -237,22 +237,22 @@ APRES_INCIDENT                                  5              15    5103.25
 
 ETAPE                HEURE               SCN COMMENTAIRE
 -------------------- ------------ ---------- ------------------------------------------------------------
-T0                   00:41:38.05     2153451 debut de la sauvegarde (export Data Pump du schema SHOP)
-FIN_EXPORT           00:42:58.85     2161013 fin de la sauvegarde
-T1                   00:43:01.14     2161032 juste avant la suppression accidentelle
-FIN_INCIDENT         00:43:02.20     2161075 suppression validee (COMMIT)
-DEBUT_RESTAURATION   00:43:04.60     2161205 debut de la restauration
-FIN_RESTAURATION     00:44:10.67     2171070 fin de la restauration (contraintes validees, statistiques)
+T0                   12:03:38.61     8492929 debut de la sauvegarde (export Data Pump du schema SHOP)
+FIN_EXPORT           12:08:39.71     8503605 fin de la sauvegarde
+T1                   12:08:41.94     8503629 juste avant la suppression accidentelle
+FIN_INCIDENT         12:08:43.09     8503712 suppression validee (COMMIT)
+DEBUT_RESTAURATION   12:08:45.04     8503842 debut de la restauration
+FIN_RESTAURATION     12:09:54.33     8514283 fin de la restauration (contraintes validees, statistiques)
 
 6 rows selected.
 
 
 INDICATEUR                                   VALEUR
 -------------------------------------------- ----------------------------------------
-Durée de la sauvegarde (export)              80.8 s
-RTO : durée de la restauration               66.1 s
-Point atteint par la restauration            T0 = 2026-12-22 00:41:38
-RPO : fenêtre perdue (T1 - T0)               83.1 s
+Durée de la sauvegarde (export)              301.1 s
+RTO : durée de la restauration               69.3 s
+Point atteint par la restauration            T0 = 2026-12-22 12:03:38
+RPO : fenêtre perdue (T1 - T0)               303.3 s
 RPO : commandes / lignes perdues             5 commandes, 15 lignes
 
 5 rows selected.

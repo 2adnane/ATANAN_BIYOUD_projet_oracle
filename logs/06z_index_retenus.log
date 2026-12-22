@@ -10,10 +10,10 @@ PL/SQL procedure successfully completed.
 
 ===== Index de COMMANDES après le gel =====
 
-INDEX_NAME                 COLONNES                                      TAILLE_MO
--------------------------- --------------------------------------------- ---------
-IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE              7.00
-PK_COMMANDES               ID_COMMANDE                                        4.00
+INDEX_NAME                 COLONNES                                       TAILLE_MO
+-------------------------- --------------------------------------------- ----------
+IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE                  7
+PK_COMMANDES               ID_COMMANDE                                            4
 
 2 rows selected.
 

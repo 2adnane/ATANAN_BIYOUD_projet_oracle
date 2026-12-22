@@ -1,0 +1,148 @@
+===== 0. Remise à l'état de départ (script relançable) =====
+
+0 rows deleted.
+
+
+Commit complete.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+===== 1.1 Privilège nécessaire (exception à D-23, voir D-28) =====
+-- Pour créer une MV dans le schéma SHOP, son propriétaire doit avoir CREATE TABLE
+-- (la MV est stockée dans une table qui lui appartient). SHOP n'ayant ni mot de
+-- passe ni CREATE SESSION, personne ne peut s'en servir pour se connecter.
+
+Grant succeeded.
+
+===== 1.2 Création de la vue matérialisée (rafraîchissement complet, à la demande) =====
+
+Materialized view created.
+
+
+PL/SQL procedure successfully completed.
+
+-- Le reporting lit la MV (aucune donnée personnelle : mois, catégorie, montants)
+
+Grant succeeded.
+
+
+MVIEW_NAME                 REFRESH_ REFRESH_M STALENESS           DERNIER_RAFRAICHISS
+-------------------------- -------- --------- ------------------- -------------------
+MV_VENTES_MOIS_CATEGORIE   COMPLETE DEMAND    FRESH               2026-12-22 12:03:13
+
+1 row selected.
+
+
+ LIGNES_MV  TAILLE_KO
+---------- ----------
+       720         64
+
+1 row selected.
+
+-- 24 mois x 30 catégories = 720 lignes au plus, contre 643 662 lignes de commande.
+===== 2. Équivalence avec R2 (BASE) sur les deux périodes =====
+--- période 2025-06-01 -> 2025-07-01
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+--- période 2025-01-01 -> 2026-01-01
+(avant MINUS après) = 0 ligne(s)
+(après MINUS avant) = 0 ligne(s)
+=> RÉSULTATS ÉQUIVALENTS
+
+PL/SQL procedure successfully completed.
+
+===== 3. Mesures : R2 V1 (version retenue en 06b) contre la MV =====
+-- Mesurées ici, dans la même session et au même moment, pour être comparables
+-- (requête 'R2MV' : les mesures de 06b ne sont pas modifiées).
+R2MV / V1_REECRITURE [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 92.025 ms, 2871 lectures logiques, 30 lignes
+R2MV / V3_VUE_MAT [date_debut=2025-06-01;date_fin=2025-07-01] : médiane 1.657 ms, 5 lectures logiques, 30 lignes
+R2MV / V1_REECRITURE [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 2173.706 ms, 2871 lectures logiques, 360 lignes
+R2MV / V3_VUE_MAT [date_debut=2025-01-01;date_fin=2026-01-01] : médiane 4.028 ms, 5 lectures logiques, 360 lignes
+
+PL/SQL procedure successfully completed.
+
+-- Plan de la lecture de la MV (12 mois)
+Plan prêt : sql_id=dxh2bzhps7u0j [date_debut=2025-01-01;date_fin=2026-01-01]  -> lancer @07p_plan.sql <schéma> pour l'afficher
+
+PL/SQL procedure successfully completed.
+
+
+SQL_ID  dxh2bzhps7u0j, child number 0
+-------------------------------------
+ SELECT /*+ GATHER_PLAN_STATISTICS */ /* R2MV_V3 */ mois, categorie,
+montant   FROM shop.mv_ventes_mois_categorie  WHERE mois >= :date_debut
+AND mois < :date_fin  ORDER BY mois, categorie /* p:
+date_debut=2025-01-01;date_fin=2026-01-01 */
+
+Plan hash value: 2172821017
+
+----------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation              | Name                     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT       |                          |      1 |        |    360 |00:00:00.01 |       5 |       |       |          |
+|   1 |  SORT ORDER BY         |                          |      1 |    374 |    360 |00:00:00.01 |       5 | 29696 | 29696 |26624  (0)|
+|*  2 |   FILTER               |                          |      1 |        |    360 |00:00:00.01 |       5 |       |       |          |
+|*  3 |    MAT_VIEW ACCESS FULL| MV_VENTES_MOIS_CATEGORIE |      1 |    374 |    360 |00:00:00.01 |       5 |       |       |          |
+----------------------------------------------------------------------------------------------------------------------------------------
+
+Peeked Binds (identified by position):
+--------------------------------------
+
+   1 - (DATE): 01/01/2025 00:00:00
+   2 - (DATE): 01/01/2026 00:00:00
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter(:DATE_FIN>:DATE_DEBUT)
+   3 - filter(("MOIS">=:DATE_DEBUT AND "MOIS"<:DATE_FIN))
+
+===== 4. Coût du rafraîchissement complet (1 chauffe + 3 exécutions) =====
+-- atomic_refresh => TRUE : les lecteurs voient l'ancien contenu jusqu'au COMMIT
+-- du rafraîchissement (jamais une MV vide), au prix d'un DELETE + INSERT.
+
+PL/SQL procedure successfully completed.
+
+===== Tableau comparatif (médianes, chauffe exclue) =====
+
+REQUETE  VERSION            PARAMETRES                                    NB_RUNS TEMPS_MEDIAN_MS LECTURES_LOGIQUES     LIGNES
+-------- ------------------ ------------------------------------------ ---------- --------------- ----------------- ----------
+R2MV     V1_REECRITURE      date_debut=2025-01-01;date_fin=2026-01-01           5        2173.706              2871        360
+R2MV     V3_VUE_MAT         date_debut=2025-01-01;date_fin=2026-01-01           5           4.028                 5        360
+R2MV     V1_REECRITURE      date_debut=2025-06-01;date_fin=2025-07-01           5          92.025              2871         30
+R2MV     V3_VUE_MAT         date_debut=2025-06-01;date_fin=2025-07-01           5           1.657                 5         30
+REFRESH  COMPLET_ATOMIQUE   mv_ventes_mois_categorie                            3         740.268
+
+5 rows selected.
+
+===== 5. Stratégie de rafraîchissement =====
+-- Choix : rafraîchissement COMPLET chaque nuit (tâche planifiée ci-dessous, créée
+-- DÉSACTIVÉE dans ce projet). Le tableau de bord affiche donc les ventes jusqu'à
+-- la veille : suffisant pour un suivi mensuel des ventes.
+-- Alternative écartée : FAST REFRESH (ON COMMIT ou à la demande). Il exige des
+-- journaux de vue matérialisée (MATERIALIZED VIEW LOG) sur COMMANDES,
+-- LIGNES_COMMANDE, PRODUITS et CATEGORIES : chaque insertion de commande écrirait
+-- aussi dans ces journaux -> même compromis que l'index (R2, D-22) sur le chemin
+-- critique de l'application. Le rafraîchissement complet, lui, ne coûte rien
+-- aux insertions : il se paie une fois par nuit (mesure ci-dessus).
+Tâche planifiée créée (désactivée) : SHOP.JOB_RAFRAICHIR_MV_VENTES, chaque nuit à 2 h
+
+PL/SQL procedure successfully completed.
+
+
+JOB_NAME                     ENABL REPEAT_INTERVAL
+---------------------------- ----- ----------------------------------
+JOB_RAFRAICHIR_MV_VENTES     FALSE FREQ=DAILY; BYHOUR=2; BYMINUTE=0
+
+1 row selected.
+
+===== 6. Conclusion (à reprendre dans le rapport avec les chiffres du tableau) =====
+-- Gain : la lecture de la MV ne dépend plus du volume des commandes (720 lignes
+--   au plus) ; le coût est déplacé vers le rafraîchissement nocturne.
+-- Compromis : fraîcheur (données de la veille), espace (quelques Ko), un privilège
+--   de plus pour SHOP (CREATE TABLE, D-28), et des mois entiers seulement.
