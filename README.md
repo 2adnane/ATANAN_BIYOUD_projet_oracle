@@ -91,28 +91,48 @@ docker exec -it oracle-shop bash -c "cd /projet/scripts && echo exit | sqlplus -
 
 ## 5. Ordre d'exécution
 
+### 5.1 Scripts
+
 | Script | Contenu | Auteur | État |
 |---|---|---|---|
 | `00_reset.sql` | Supprime tous les objets du projet (base vide) | B | ✅ |
 | `00_verif_droits.sql` | Inventaire : version, CDB/PDB, SGA, options, droits disponibles | B | ✅ |
-| `00_env_admin.sql` | Tablespace `TS_SHOP`, propriétaire `SHOP`, quota | A | ✅ |
-| `01_schema.sql` / `01b_tests_contraintes.sql` | Tables, contraintes, index de clés étrangères / tests négatifs | A | ✅ |
-| `02_chargement.sql` / `02b_verif_distributions.sql` | Génération reproductible (graine 42) / vérification des distributions | A | ✅ |
+| `00_env_admin.sql` | Tablespace `TS_SHOP`, propriétaire `SHOP` (aucun privilège système), quota | A | ✅ |
+| `01_schema.sql` / `01b_tests_contraintes.sql` | Tables, contraintes, index de clés étrangères / tests négatifs et limite de la quantité décimale | A | ✅ |
+| `02_chargement.sql 100` / `02b_verif_distributions.sql` | Génération reproductible (graine 42, sommes de contrôle) / vérification des distributions | A | ✅ |
 | `03_acces.sql` | Rôles, vues de reporting, comptes de test, tests autorisé/refusé | B | ✅ |
-| `04_recuperation.sql` | Scénario T0/T1 (Data Pump, incident par ADM_SHOP, AS OF, import), contrôles, RTO/RPO — hors maître | A (jet B) | 🟡 à relire et tester |
-| `05a_comptes_pii_injection.sql`, `05b_audit.sql`, `05c_audit_incident_cout.sql` | Profil, PUBLIC, données personnelles, injection (B) / politiques d'audit (A) / incident retrouvé + coût de l'audit, hors maître (A) | B / A (jet B) | ✅ 05a · 🟡 05b, 05c |
-| `06a_optim_R1_R3.sql` / `06b_optim_R2_index.sql` | Plans, essais, comparaisons, coût d'index | A (jet B) / B | 🟡 06a · ✅ 06b |
-| `07_mesures_outils.sql SHOP` | Banc de mesure commun | B | ✅ |
-| `08_espace.sql <relevé>` | Espace par table et index, après chargement (maître) et après optimisation | A (jet B) | 🟡 à tester |
-| `06z_index_retenus.sql` | Gel des index : applique les décisions O/N (D-29) | B | 🟡 décisions à fixer |
-| `09_extension_vue_materialisee.sql` | Extension 3.4 : MV du tableau de bord, mesures, coût du rafraîchissement (hors maître) | B | 🟡 à tester |
-| `90_demo_soutenance.sql` | Démonstration interactive (≈ 3 min, Entrée entre les étapes) : `sqlplus` sans `echo exit` | B | 🟡 à tester |
-| `99_master.sql 100` (+ `99m_etape.sql`) | Reconstruit tout depuis zéro (reset inclus), chronomètre chaque étape, contrôles finaux C1 à C7 → `logs/99_master.log` | B | ✅ (160 à 210 s) |
+| `04_recuperation.sql` | Scénario T0/T1 (Data Pump, incident par ADM_SHOP, AS OF, import), contrôles, RTO/RPO | A | ✅ |
+| `05a_comptes_pii_injection.sql` | Profil de mots de passe, PUBLIC, données personnelles, injection SQL | B | ✅ |
+| `05b_audit.sql` | Politiques d'audit unifié (suppressions, prix, échecs de connexion) et tests | A | ✅ |
+| `05c_audit_incident_cout.sql` (+ `05cl_lot_audit.sql`) | Incident retrouvé dans l'audit, coût de l'audit sur 10 000 lignes | A | ✅ |
+| `06a_optim_R1_R3.sql` | R1 et R3 : références, réécritures, index, plans, équivalence, gains | A | ✅ |
+| `06b_optim_R2_index.sql` | R2 : référence, réécriture, index, mémoire fixée, coût de l'index | B | ✅ |
+| `06z_index_retenus.sql` | Gel des index (D-29) : `IX_COMMANDES_CLIENT_DATE` remplace `IX_COMMANDES_CLIENT` | B | ✅ |
+| `07_mesures_outils.sql SHOP` (+ `07p_plan.sql`) | Banc de mesure commun (médianes, plans, équivalence) | B | ✅ |
+| `08_espace.sql <relevé>` | Espace par table et index, après chargement et après optimisation | A | ✅ |
+| `09_extension_vue_materialisee.sql` | Extension 3.4 : vue matérialisée du tableau de bord, mesures, coût du rafraîchissement | B | ✅ |
+| `90_demo_soutenance.sql` | Démonstration interactive (≈ 3 min) : lancer `sqlplus` **sans** `echo exit` | B | ✅ |
+| `99_master.sql 100` (+ `99m_etape.sql`) | Reconstruit tout depuis zéro, gel des index compris, contrôles finaux C1 à C7 | B | ✅ (160 à 240 s) |
+| `99y_etat.sql` | Contrôle rapide de l'état de la base (comptages, clé étrangère, chronologie de 04) | A | ✅ |
 
-Durée approximative du chargement complet : **à mesurer** (`02_chargement.sql`).
+Scripts de test autonomes (ne laissent rien derrière eux) : `07t_test_outil.sql` (démonstration du banc de mesure).
 
-Scripts de test autonomes (ne laissent rien derrière eux) :
-`07t_test_outil.sql` (démonstration du banc de mesure), `05t_test_comptes.sql` (profil et verrouillage).
+Durée du chargement complet (`02_chargement.sql 100`) : **130 à 160 s** sur la machine de référence.
+
+### 5.2 Campagne de mesures (chiffres du rapport)
+
+Sur une machine sans autre charge, **dans cet ordre** (les mesures avant la récupération
+et l'audit, qui modifient la table) :
+
+```
+99_master.sql 100  ->  06b_optim_R2_index.sql  ->  06a_optim_R1_R3.sql
+                   ->  09_extension_vue_materialisee.sql
+                   ->  04_recuperation.sql  ->  05c_audit_incident_cout.sql
+```
+
+`99_master` recrée le schéma, donc efface les mesures : relancer toute la chaîne
+avant `90_demo_soutenance.sql`. `06a` et `06b` remettent le schéma d'origine pour leurs
+références, puis réappliquent le gel des index à la fin.
 
 ---
 
