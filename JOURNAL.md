@@ -40,6 +40,9 @@ Cocher chaque ligne une fois d'accord. Les valeurs proposées sont des suggestio
 | D-24 | Sommes de contrôle de `02_chargement` | Séparateur décimal fixé (`NLS_NUMERIC_CHARACTERS = '.,'`), prix convertis avec `TO_CHAR(..., 'FM99999990.00')`, affichage en entier complet. Les données générées ne changent pas, mais **les valeurs des sommes de contrôle changent** : nouvelle référence à relever sur la machine de référence | [ ] |
 | D-25 | Quantité décimale | `NUMBER(6,0)` arrondit 2,5 en 3 sans erreur, et 0,4 en 0 puis ORA-02290 (test ajouté dans `01b`). À trancher : (a) garder `NUMBER(6,0)` et documenter la limite (contrôle côté application), ou (b) `NUMBER(8,2)` + `CHECK (quantite = TRUNC(quantite))` pour refuser la saisie | [ ] |
 | D-26 | Script maître | `99_master.sql <pct>` reconstruit tout depuis zéro (reset inclus) en 160 à 210 s à 100 % (deux passages ; le chargement représente 130 à 140 s), chronomètre chaque étape et termine par les contrôles C1 à C7 (objets valides, volumes, sommes de contrôle comparées à la référence — montant exact de référence : **357 273 211,18** —, statistiques, index, moindre privilège, audit). La récupération et les campagnes de mesure restent hors du maître (destructives ou chronométrées à part) | [ ] |
+| D-27 | Scripts de A rédigés en premier jet par B | `04_recuperation`, `05b_audit`, `05c_audit_incident_cout` (+ `05cl_lot_audit`), `06a_optim_R1_R3`, `08_espace` écrits par B d'après le sujet, **à relire, exécuter et valider par A** (elle reste responsable et présente ces parties). Choix proposés : Data Pump via `DBMS_DATAPUMP` en SYSDBA ; démonstration AS OF avant l'import (le TRUNCATE de l'import rend AS OF impossible) ; audit par colonne sur `PRIX_COURANT` avec repli sur la table ; coût de l'audit mesuré sur 10 000 **lignes** (sujet 4.2), en mode ligne à ligne et en une instruction ; index d'essai supprimés en fin de `06a` (décision au gel, `06z`) | [ ] |
+| D-28 | Extension 3.4 : vue matérialisée du tableau de bord | `09_extension_vue_materialisee.sql` (hors maître) : MV mois × catégorie, rafraîchissement **complet** chaque nuit (tâche planifiée créée désactivée) ; FAST REFRESH écarté (journaux de MV = coût sur chaque insertion, même compromis que D-22). Valable pour des **mois entiers** seulement. **Exception à D-23** : `GRANT CREATE TABLE TO shop` (exigé pour qu'une MV appartienne à SHOP) | [ ] |
+| D-29 | Gel des index | `06z_index_retenus.sql` applique les décisions (3 indicateurs O/N en tête du script : `IX_COMMANDES_DATE_STATUT`, `IX_COMMANDES_CLIENT_DATE`, remplacement de `IX_COMMANDES_CLIENT`). Refuse de supprimer l'index de la clé étrangère si le composite n'est pas retenu. Valeurs à fixer ensemble après 06a ; puis ligne à décommenter dans `99_master`, suivie de `08_espace APRES_OPTIMISATION` | [ ] |
 
 ---
 
@@ -162,12 +165,13 @@ Commentaire de repérage des requêtes mesurées : `/* R1_BASE */`, `/* R1_V1 */
 | Saisonnalité | pics : janvier, juillet (soldes), novembre–décembre (fin d'année) — poids : [__] |
 | Annulées | ≈ 5 % |
 | Prix appliqué | prix_courant × aléatoire entre 0,85 et 1,05, arrondi à 2 décimales |
-| Gros client de test (R1) | id_client = [__] (rempli par A en A4) |
-| Client typique de test (R1) | id_client = [__] |
-| R1 période | 12 mois : [____-__-__] → [____-__-__] |
+| Gros client de test (R1) | id_client = **201** (945 commandes au total) |
+| Client typique de test (R1) | id_client = **18129** (5 commandes = médiane) |
+| R1 période | 12 mois : 2025 `[2025-01-01, 2026-01-01)` |
 | R2 courte / longue | 1 mois : juin 2025 `[2025-06-01, 2025-07-01)` / 12 mois : 2025 `[2025-01-01, 2026-01-01)` |
-| R3 période | 3 mois : [__] |
-| Lot d'insertion (coût index et audit) | 10 000 **commandes**, dates croissantes en janvier 2026, `SHOP.MESURER_LOT` (D-21) |
+| R3 période | 3 mois : 4e trimestre 2025 `[2025-10-01, 2026-01-01)` (haute saison) |
+| Lot d'insertion (coût de l'index) | 10 000 **commandes**, dates croissantes en janvier 2026, `SHOP.MESURER_LOT` (D-21) |
+| Lot d'insertion (coût de l'audit) | 10 000 **lignes de commande** comme le demande le sujet 4.2 (2 commandes × 5 000 produits), en 10 000 INSERT ou en 1 seul, `05cl_lot_audit.sql` (D-27) |
 | Durée de chargement complet | ≈ 2 min 40 s sur la machine de référence (B) |
 | Gros client de test (proposé par A) | id 201 (945 commandes) ; client typique : 18129 (5 commandes) |
 
@@ -218,8 +222,8 @@ Une ligne par modification : index, réécriture, collecte de statistiques, chan
 | Étape | Horodatage | SCN | Comptages / remarque |
 |---|---|---|---|
 | T0 — export | | | |
-| Nouvelles commandes après T0 | | | nombre = |
-| T1 — suppression (compte ADM_SHOP) | | | mois supprimé = |
+| Nouvelles commandes après T0 | | | nombre = **5** (15 lignes), saisies par USR_OPERATEUR |
+| T1 — suppression (compte ADM_SHOP) | | | mois supprimé = **mars 2025** |
 | Début restauration | | | |
 | Fin restauration (RTO = fin − début) | | | |
 

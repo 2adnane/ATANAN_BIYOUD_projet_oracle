@@ -1,0 +1,270 @@
+######################################################################
+# 0. PRÉPARATION
+######################################################################
+===== 0.1 Répertoire Data Pump (= dossier dumps/ du dépôt) =====
+
+Directory created.
+
+===== 0.2 Tables de suivi du scénario (créées si absentes, vidées) =====
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table truncated.
+
+
+Table truncated.
+
+
+Table truncated.
+
+
+Table dropped.
+
+
+Table dropped.
+
+===== 0.3 Procédure de photo (comptages par table et sommes par mois) =====
+
+Procedure created.
+
+No errors.
+######################################################################
+# 1. SAUVEGARDE (T0)
+######################################################################
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+Commit complete.
+
+Export terminé, état du travail : COMPLETED (détail : dumps/shop_t0_export.log)
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+Commit complete.
+
+######################################################################
+# 2. ACTIVITÉ NORMALE APRÈS T0 (USR_OPERATEUR)
+######################################################################
+Commande saisie après T0 : 200001
+Commande saisie après T0 : 200002
+Commande saisie après T0 : 200003
+Commande saisie après T0 : 200004
+Commande saisie après T0 : 200005
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+######################################################################
+# 3. INCIDENT (T1) : suppression de mars 2025 par ADM_SHOP, validée
+######################################################################
+
+1 row created.
+
+
+Commit complete.
+
+
+19854 rows deleted.
+
+
+6150 rows deleted.
+
+
+Commit complete.
+
+
+Session altered.
+
+
+1 row created.
+
+
+Commit complete.
+
+
+PL/SQL procedure successfully completed.
+
+######################################################################
+# 4. DÉMONSTRATION : une restauration plus fine éviterait la perte
+######################################################################
+-- Requête AS OF SCN (Flashback Query) : on relit le mois supprimé tel qu'il
+-- était juste avant T1, grâce à l'undo (undo_retention = 900 s). On le copie
+-- dans des tables à part : la table réelle n'est pas modifiée ici.
+-- (À faire AVANT l'import : le TRUNCATE de l'import rend AS OF impossible, ORA-01466.)
+
+
+
+
+1 row selected.
+
+
+Table created.
+
+
+Table created.
+
+-- Le mois retrouvé par AS OF doit être identique à la photo T0 de mars 2025 :
+
+SOURCE                       NB_COMMANDES  NB_LIGNES    MONTANT
+---------------------------- ------------ ---------- ----------
+retrouve par AS OF SCN               6150      19854 11080066.7
+photo T0 (mars 2025)                 6150      19854 11080066.7
+
+2 rows selected.
+
+-- Avec cette méthode, on réinsérerait SEULEMENT ces lignes (INSERT ... SELECT) :
+-- les 5 commandes saisies après T0 resteraient en place -> aucune perte (RPO nul).
+-- Limites : dépend de la rétention de l'undo (ici 15 min) et ne protège pas
+-- contre la perte du stockage ; ce n'est pas une sauvegarde.
+######################################################################
+# 5. RESTAURATION IMPOSÉE : import Data Pump des 2 tables (RTO)
+######################################################################
+
+1 row created.
+
+
+Commit complete.
+
+-- 5.1 La clé étrangère enfant -> parent est désactivée (sinon TRUNCATE refusé : ORA-02266)
+
+Table altered.
+
+-- 5.2 Import des données de T0 dans COMMANDES et LIGNES_COMMANDE (tables vidées d'abord)
+Import terminé, état du travail : COMPLETED (détail : dumps/shop_t1_import.log)
+
+PL/SQL procedure successfully completed.
+
+-- 5.3 Réactivation de la clé étrangère AVEC vérification de toutes les lignes
+
+Table altered.
+
+-- 5.4 Statistiques des 2 tables rechargées (partie de la remise en service)
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+Commit complete.
+
+
+PL/SQL procedure successfully completed.
+
+######################################################################
+# 6. VÉRIFICATIONS
+######################################################################
+===== 6.1 Comptages par table aux 4 moments du scénario =====
+
+TABLE_NOM              T0 AVANT_INCIDENT APRES_INCIDENT APRES_RESTAURATION
+---------------- -------- -------------- -------------- ------------------
+CATEGORIES             30             30             30                 30
+CLIENTS             20000          20000          20000              20000
+COMMANDES          200000         200005         193855             200000
+LIGNES_COMMANDE    643662         643677         623823             643662
+PRODUITS             5000           5000           5000               5000
+
+5 rows selected.
+
+===== 6.2 Lignes orphelines (attendu : 0 et 0) =====
+
+LIGNES_SANS_COMMANDE COMMANDES_SANS_CLIENT
+-------------------- ---------------------
+                   0                     0
+
+1 row selected.
+
+===== 6.3 Contraintes de SHOP qui ne sont PAS ENABLED VALIDATED (attendu : aucune ligne) =====
+
+no rows selected
+
+
+CONTRAINTES_ENABLED_VALIDATED
+-----------------------------
+                           35
+
+1 row selected.
+
+===== 6.4 Sommes par mois : écarts entre T0 et après restauration (attendu : aucune ligne) =====
+
+no rows selected
+
+-- Mars 2025 : avant incident / après incident / après restauration
+
+PHASE                          NB_COMMANDES  NB_LIGNES    MONTANT
+------------------------------ ------------ ---------- ----------
+T0                                     6150      19854 11080066.7
+AVANT_INCIDENT                         6150      19854 11080066.7
+APRES_RESTAURATION                     6150      19854 11080066.7
+
+3 rows selected.
+
+===== 6.5 Données perdues entre T0 et T1 (RPO) =====
+-- Les commandes saisies après T0 (datées du jour) n'existaient pas dans la sauvegarde :
+
+PHASE                          COMMANDES_APRES_T0 LIGNES_APRES_T0    MONTANT
+------------------------------ ------------------ --------------- ----------
+AVANT_INCIDENT                                  5              15    5103.25
+APRES_INCIDENT                                  5              15    5103.25
+
+2 rows selected.
+
+-- (aucune ligne APRES_RESTAURATION = ces commandes sont perdues)
+===== 6.6 Chronologie et indicateurs =====
+
+ETAPE                HEURE               SCN COMMENTAIRE
+-------------------- ------------ ---------- ------------------------------------------------------------
+T0                   00:41:38.05     2153451 debut de la sauvegarde (export Data Pump du schema SHOP)
+FIN_EXPORT           00:42:58.85     2161013 fin de la sauvegarde
+T1                   00:43:01.14     2161032 juste avant la suppression accidentelle
+FIN_INCIDENT         00:43:02.20     2161075 suppression validee (COMMIT)
+DEBUT_RESTAURATION   00:43:04.60     2161205 debut de la restauration
+FIN_RESTAURATION     00:44:10.67     2171070 fin de la restauration (contraintes validees, statistiques)
+
+6 rows selected.
+
+
+INDICATEUR                                   VALEUR
+-------------------------------------------- ----------------------------------------
+Durée de la sauvegarde (export)              80.8 s
+RTO : durée de la restauration               66.1 s
+Point atteint par la restauration            T0 = 2026-12-22 00:41:38
+RPO : fenêtre perdue (T1 - T0)               83.1 s
+RPO : commandes / lignes perdues             5 commandes, 15 lignes
+
+5 rows selected.
+
+-- Le RTO mesuré ne compte que la restauration technique : la détection de
+-- l'incident et la décision de restaurer s'y ajouteraient en réalité.
+===== 7. Nettoyage de la démonstration AS OF =====
+
+Table dropped.
+
+
+Table dropped.
+
+-- Les tables RECUP_CHRONO / RECUP_CONTROLES / RECUP_MOIS sont conservées (preuves).
+-- Suite : 05c_audit_incident_cout.sql retrouve cette suppression dans l'audit.

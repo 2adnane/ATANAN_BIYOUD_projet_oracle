@@ -99,11 +99,14 @@ docker exec -it oracle-shop bash -c "cd /projet/scripts && echo exit | sqlplus -
 | `01_schema.sql` / `01b_tests_contraintes.sql` | Tables, contraintes, index de clés étrangères / tests négatifs | A | ✅ |
 | `02_chargement.sql` / `02b_verif_distributions.sql` | Génération reproductible (graine 42) / vérification des distributions | A | ✅ |
 | `03_acces.sql` | Rôles, vues de reporting, comptes de test, tests autorisé/refusé | B | ✅ |
-| `04_recuperation.sql` | Scénario T0/T1, Data Pump, contrôles, Flashback | A | ⏳ |
-| `05a_comptes_pii_injection.sql`, `05b_audit.sql` | Profil, PUBLIC, données personnelles, injection (B) / audit (A) | B / A | ✅ 05a · ⏳ 05b |
-| `06a_optim_R1_R3.sql` / `06b_optim_R2_index.sql` | Plans, essais, comparaisons, coût d'index | A / B | ⏳ 06a · ✅ 06b |
+| `04_recuperation.sql` | Scénario T0/T1 (Data Pump, incident par ADM_SHOP, AS OF, import), contrôles, RTO/RPO — hors maître | A (jet B) | 🟡 à relire et tester |
+| `05a_comptes_pii_injection.sql`, `05b_audit.sql`, `05c_audit_incident_cout.sql` | Profil, PUBLIC, données personnelles, injection (B) / politiques d'audit (A) / incident retrouvé + coût de l'audit, hors maître (A) | B / A (jet B) | ✅ 05a · 🟡 05b, 05c |
+| `06a_optim_R1_R3.sql` / `06b_optim_R2_index.sql` | Plans, essais, comparaisons, coût d'index | A (jet B) / B | 🟡 06a · ✅ 06b |
 | `07_mesures_outils.sql SHOP` | Banc de mesure commun | B | ✅ |
-| `08_espace.sql` | Espace par table et index (`USER_SEGMENTS`) | A | ⏳ |
+| `08_espace.sql <relevé>` | Espace par table et index, après chargement (maître) et après optimisation | A (jet B) | 🟡 à tester |
+| `06z_index_retenus.sql` | Gel des index : applique les décisions O/N (D-29) | B | 🟡 décisions à fixer |
+| `09_extension_vue_materialisee.sql` | Extension 3.4 : MV du tableau de bord, mesures, coût du rafraîchissement (hors maître) | B | 🟡 à tester |
+| `90_demo_soutenance.sql` | Démonstration interactive (≈ 3 min, Entrée entre les étapes) : `sqlplus` sans `echo exit` | B | 🟡 à tester |
 | `99_master.sql 100` (+ `99m_etape.sql`) | Reconstruit tout depuis zéro (reset inclus), chronomètre chaque étape, contrôles finaux C1 à C7 → `logs/99_master.log` | B | ✅ (160 à 210 s) |
 
 Durée approximative du chargement complet : **à mesurer** (`02_chargement.sql`).

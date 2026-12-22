@@ -1,0 +1,163 @@
+######################################################################
+# 1. L'INCIDENT DE LA PARTIE 2.3 RETROUVÉ DANS UNIFIED_AUDIT_TRAIL
+######################################################################
+===== 1.1 Heure de l'incident notée par 04_recuperation (T1) =====
+
+ETAPE          HEURE
+-------------- --------------------------
+T1             2026-12-22 00:43:01.149
+FIN_INCIDENT   2026-12-22 00:43:02.206
+
+2 rows selected.
+
+===== 1.2 Qui a supprimé, à quelle heure, depuis quel poste, avec quelle requête =====
+
+HEURE_UTC               QUI        COMPTE_OS  POSTE          PROGRAMME            OBJET                    CODE
+----------------------- ---------- ---------- -------------- -------------------- ---------------------- ------
+2026-12-22 00:39:45.52  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.LIGNES_COMMANDE        0
+2026-12-22 00:39:45.78  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.COMMANDES              0
+2026-12-22 00:43:01.89  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.LIGNES_COMMANDE        0
+2026-12-22 00:43:02.09  ADM_SHOP   oracle     a3aa2a7c67b4   sqlplus@a3aa2a7c67b4 SHOP.COMMANDES              0
+
+4 rows selected.
+
+-- Texte exact des requêtes de suppression (colonne SQL_TEXT) :
+
+HEURE_UTC               QUI        REQUETE
+----------------------- ---------- ------------------------------------------------------------------------------------------------------------------------------------------------------
+00:39:45.52             ADM_SHOP   DELETE FROM shop.lignes_commande
+                                    WHERE id_commande IN (SELECT id_commande FROM shop.commandes
+                                                           WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01')
+
+00:39:45.78             ADM_SHOP   DELETE FROM shop.commandes
+                                    WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01'
+
+00:43:01.89             ADM_SHOP   DELETE FROM shop.lignes_commande
+                                    WHERE id_commande IN (SELECT id_commande FROM shop.commandes
+                                                           WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01')
+
+00:43:02.09             ADM_SHOP   DELETE FROM shop.commandes
+                                    WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01'
+
+
+4 rows selected.
+
+-- À noter pour le rapport : l'audit dit QUI, QUAND, D'OÙ et QUELLE requête,
+-- mais pas COMBIEN de lignes ni LESQUELLES : c'est la sauvegarde (ou AS OF)
+-- qui permet de les retrouver. Les deux outils sont complémentaires.
+===== 1.3 Récapitulatif des traces des trois politiques =====
+
+POLITIQUE                  ACTION   QUI          CODE  NB_TRACES
+-------------------------- -------- ---------- ------ ----------
+ORA_LOGIN_LOGOUT, POL_ECHE LOGON    USR_REPORT   1017          2
+CS_CONNEXION                        ING
+
+POL_MODIF_PRIX             UPDATE   SYS             0          1
+POL_MODIF_PRIX             UPDATE   USR_OPERAT   2004          1
+                                    EUR
+
+POL_SUPPR_COMMANDES        DELETE   ADM_SHOP        0          4
+
+4 rows selected.
+
+######################################################################
+# 2. COÛT DE L'AUDIT : 10 000 LIGNES DE COMMANDE INSÉRÉES
+######################################################################
+-- Politique temporaire sur les INSERT dans LIGNES_COMMANDE, créée pour la
+-- mesure puis supprimée (elle n'est pas activée en temps normal).
+
+PL/SQL procedure successfully completed.
+
+
+Audit policy created.
+
+
+16 rows deleted.
+
+
+Commit complete.
+
+===== 2.1 Sans audit (politique créée mais non activée) =====
+Lot SANS_AUDIT / LIGNE : 1 chauffe + 3 exécutions enregistrées
+
+PL/SQL procedure successfully completed.
+
+Lot SANS_AUDIT / UNIQUE : 1 chauffe + 3 exécutions enregistrées
+
+PL/SQL procedure successfully completed.
+
+===== 2.2 Avec audit (politique activée) =====
+
+Audit succeeded.
+
+Lot AVEC_AUDIT / LIGNE : 1 chauffe + 3 exécutions enregistrées
+
+PL/SQL procedure successfully completed.
+
+Lot AVEC_AUDIT / UNIQUE : 1 chauffe + 3 exécutions enregistrées
+
+PL/SQL procedure successfully completed.
+
+===== 2.3 Fin de la mesure : la politique temporaire est désactivée et supprimée =====
+
+Noaudit succeeded.
+
+
+Audit Policy dropped.
+
+===== 2.4 Résultats (médiane de 3 exécutions, chauffe exclue) =====
+
+VERSION      PARAMETRES                    NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS
+------------ -------------------------- ---------- --------------- ------------ ------------
+SANS_AUDIT   lignes=10000 mode=LIGNE             3         880.427      842.001     1127.967
+AVEC_AUDIT   lignes=10000 mode=LIGNE             3        9492.709     9280.012    10250.899
+SANS_AUDIT   lignes=10000 mode=UNIQUE            3         185.173      161.802      237.572
+AVEC_AUDIT   lignes=10000 mode=UNIQUE            3         159.655      101.493      187.567
+
+4 rows selected.
+
+-- Volume de traces produit par lot (identique d'une exécution à l'autre) :
+
+VERSION      PARAMETRES                 NUMERO_RUN COMMENTAIRE
+------------ -------------------------- ---------- --------------------------------------------------
+SANS_AUDIT   lignes=10000 mode=LIGNE             1 traces=0 octets_audsys=0
+SANS_AUDIT   lignes=10000 mode=LIGNE             2 traces=0 octets_audsys=0
+SANS_AUDIT   lignes=10000 mode=LIGNE             3 traces=0 octets_audsys=0
+AVEC_AUDIT   lignes=10000 mode=LIGNE             1 traces=10000 octets_audsys=7340032
+AVEC_AUDIT   lignes=10000 mode=LIGNE             2 traces=10000 octets_audsys=7340032
+AVEC_AUDIT   lignes=10000 mode=LIGNE             3 traces=10000 octets_audsys=7340032
+SANS_AUDIT   lignes=10000 mode=UNIQUE            1 traces=0 octets_audsys=0
+SANS_AUDIT   lignes=10000 mode=UNIQUE            2 traces=0 octets_audsys=0
+SANS_AUDIT   lignes=10000 mode=UNIQUE            3 traces=0 octets_audsys=0
+AVEC_AUDIT   lignes=10000 mode=UNIQUE            1 traces=1 octets_audsys=0
+AVEC_AUDIT   lignes=10000 mode=UNIQUE            2 traces=1 octets_audsys=0
+AVEC_AUDIT   lignes=10000 mode=UNIQUE            3 traces=1 octets_audsys=0
+
+12 rows selected.
+
+-- Surcoût de l'audit sur le temps d'insertion :
+
+PARAMETRES                 SANS_AUDIT_MS AVEC_AUDIT_MS SURCOUT_PCT
+-------------------------- ------------- ------------- -----------
+lignes=10000 mode=LIGNE          880.427      9492.709         978
+lignes=10000 mode=UNIQUE         185.173       159.655         -14
+
+2 rows selected.
+
+-- Lecture attendue :
+--   mode LIGNE  : une trace par INSERT exécuté (10 000 traces pour 10 000 lignes)
+--   mode UNIQUE : une seule trace pour la même quantité de données
+--   -> l'audit unifié trace des INSTRUCTIONS, pas des lignes : son coût dépend
+--      de la façon dont l'application écrit (ligne à ligne ou par lot).
+--   octets_audsys : croissance des segments d'AUDSYS ; elle se fait par extents
+--      entiers, donc souvent 0 puis un saut : à interpréter sur plusieurs lots.
+
+-- Ce qu'il ne serait PAS raisonnable d'auditer (à reprendre dans le rapport) :
+--   * les INSERT de commandes et de lignes : chemin critique de l'application,
+--     une trace par saisie, volume énorme pour peu d'intérêt
+--   * les SELECT du reporting sur les grandes tables (chaque rafraîchissement du
+--     tableau de bord)
+--   * toutes les actions d'un compte applicatif sans condition (bruit qui noie les
+--     événements utiles et remplit le tablespace SYSAUX).
+--   On audite plutôt les actions rares et sensibles (suppressions, prix, droits,
+--   échecs de connexion), et on purge selon une rétention (DBMS_AUDIT_MGMT).
