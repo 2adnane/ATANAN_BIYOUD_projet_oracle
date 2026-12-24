@@ -108,6 +108,7 @@ docker exec -it oracle-shop bash -c "cd /projet/scripts && echo exit | sqlplus -
 | `06a_optim_R1_R3.sql` | R1 et R3 : références, réécritures, index, plans, équivalence, gains | A | ✅ |
 | `06b_optim_R2_index.sql` | R2 : référence, réécriture, index, mémoire fixée, coût de l'index | B | ✅ |
 | `06z_index_retenus.sql` | Gel des index (D-29) : `IX_COMMANDES_CLIENT_DATE` remplace `IX_COMMANDES_CLIENT` | B | ✅ |
+| `06c_cout_index_retenu.sql` | Coût d'insertion de l'index retenu (3.3) : avec, sans, et avec l'index d'origine | B | ✅ |
 | `07_mesures_outils.sql SHOP` (+ `07p_plan.sql`) | Banc de mesure commun (médianes, plans, équivalence) | B | ✅ |
 | `08_espace.sql <relevé>` | Espace par table et index, après chargement et après optimisation | A | ✅ |
 | `09_extension_vue_materialisee.sql` | Extension 3.4 : vue matérialisée du tableau de bord, mesures, coût du rafraîchissement | B | ✅ |
@@ -128,6 +129,7 @@ et l'audit, qui modifient la table) :
 99_master.sql 100  ->  06b_optim_R2_index.sql  ->  06a_optim_R1_R3.sql
                    ->  09_extension_vue_materialisee.sql
                    ->  04_recuperation.sql  ->  05c_audit_incident_cout.sql
+                   ->  06c_cout_index_retenu.sql   (en dernier : lots annulés, D-21)
 ```
 
 `99_master` recrée le schéma, donc efface les mesures : relancer toute la chaîne

@@ -1,0 +1,111 @@
+######################################################################
+# 06c — COÛT DE L'INDEX RETENU IX_COMMANDES_CLIENT_DATE (sujet 3.3)
+######################################################################
+===== 0. Préalables =====
+
+DEBUT               NB_COMMANDES
+------------------- ------------
+2026-12-24 13:57:39       200000
+
+1 row selected.
+
+-- Procédure de mesure présente (attendu : VALID ; sinon lancer 06b d'abord)
+
+OBJECT_NAME                                                                                                                      STATUS
+-------------------------------------------------------------------------------------------------------------------------------- -------
+MESURER_LOT                                                                                                                      VALID
+
+1 row selected.
+
+-- Aucune politique d'audit sur les INSERT de SHOP (D-10 : elle fausserait le temps ; attendu : no rows selected)
+
+no rows selected
+
+-- Index de COMMANDES au départ (attendu : IX_COMMANDES_CLIENT_DATE + PK_COMMANDES)
+
+INDEX_NAME                 COLONNES
+-------------------------- ---------------------------------------------
+IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE
+PK_COMMANDES               ID_COMMANDE
+
+2 rows selected.
+
+-- Script relançable : on efface seulement les mesures de ce script
+
+18 rows deleted.
+
+
+Commit complete.
+
+===== 1. Espace occupé =====
+
+SEGMENT_NAME                TAILLE_MO     BLOCKS
+-------------------------- ---------- ----------
+COMMANDES                           7        896
+IX_COMMANDES_CLIENT_DATE            7        896
+PK_COMMANDES                        6        768
+
+3 rows selected.
+
+===== 2. Lot de 10 000 commandes AVEC l'index retenu (état final) =====
+LOT / RETENU_AVEC : médiane 288.111 ms, redo médian 3.49 Mo
+
+PL/SQL procedure successfully completed.
+
+===== 3. Lot SANS l'index retenu (seule modification : DROP INDEX) =====
+
+Index dropped.
+
+LOT / RETENU_SANS : médiane 152.427 ms, redo médian .95 Mo
+
+PL/SQL procedure successfully completed.
+
+===== 4. Lot avec l'index d'ORIGINE IX_COMMANDES_CLIENT (état avant le gel) =====
+
+Index created.
+
+
+SEGMENT_NAME                TAILLE_MO     BLOCKS
+-------------------------- ---------- ----------
+IX_COMMANDES_CLIENT                 4        512
+
+1 row selected.
+
+LOT / ORIGINE_CLIENT : médiane 255.825 ms, redo médian 3.22 Mo
+
+PL/SQL procedure successfully completed.
+
+===== 5. Comparaison (médianes de 5 mesures, chauffe exclue) =====
+
+VERSION             NB_RUNS TEMPS_MEDIAN_MS TEMPS_MIN_MS TEMPS_MAX_MS LECTURES_LOGIQUES REDO_MEDIAN_MO SURCOUT_VS_SANS_PCT
+---------------- ---------- --------------- ------------ ------------ ----------------- -------------- -------------------
+RETENU_SANS               5         152.427      119.052      217.329             21102            .95                  +0
+ORIGINE_CLIENT            5         255.825       226.19      345.938             41313           3.22                 +68
+RETENU_AVEC               5         288.111      269.036      296.775             51355           3.49                 +89
+
+3 rows selected.
+
+-- Contrôle : tous les lots ont été annulés (attendu : 200000)
+
+NB_COMMANDES
+------------
+      200000
+
+1 row selected.
+
+===== 6. Lecture des résultats =====
+RETENU_AVEC contre RETENU_SANS : coût de l'index retenu (sujet 3.3).
+ORIGINE_CLIENT contre RETENU_AVEC : ce que la décision change réellement,
+puisque l'index retenu REMPLACE IX_COMMANDES_CLIENT (même tête id_client).
+Les temps absolus dépendent de la charge de la machine : seules les
+comparaisons de ce passage sont valides ; le redo est l'indicateur stable.
+===== Fin : réapplication des index retenus (gel, 06z) =====
+===== État final de COMMANDES (attendu : IX_COMMANDES_CLIENT_DATE + PK_COMMANDES) =====
+
+INDEX_NAME                 COLONNES
+-------------------------- ---------------------------------------------
+IX_COMMANDES_CLIENT_DATE   ID_CLIENT, DATE_COMMANDE, ID_COMMANDE
+PK_COMMANDES               ID_COMMANDE
+
+2 rows selected.
+
